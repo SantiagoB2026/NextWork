@@ -107,13 +107,15 @@
   border-radius: 5px;
   padding: 11px 19px;
   background: var(--ew-green);
-  color: white;
+  color: black;
   font-weight: 600;
   cursor: pointer;
   transition: .2s;
 }
 
-.ew-btn:hover { background: #009e58; }
+.ew-btn:hover { background: #009e58; 
+color: white;
+}
 
 .ew-btn-outline {
   color: #222;

@@ -15,6 +15,13 @@ $routes->get('search/results', 'Buscar::index');
 $routes->get('etiquetas', 'EtiquetasController::index');
 $routes->get('etiqueta/(:segment)', 'EtiquetasController::ver/$1');
 
+// --- PÁGINAS INFORMATIVAS DEL FOOTER (públicas) ---
+$routes->get('acerca-de-nosotros', 'Paginas::acerca');
+$routes->get('confianza-y-seguridad', 'Paginas::confianza');
+$routes->get('politica-de-privacidad', 'Paginas::privacidad');
+$routes->get('terminos-de-uso', 'Paginas::terminos');
+$routes->get('recursos-de-marca', 'Paginas::marca');
+
 // --- PÁGINA DE UN PROYECTO (pública: cada rol ve su versión) ---
 $routes->get('proyecto/(:num)', 'ProyectosController::ver/$1');
 $routes->post('proyecto/(:num)/comentar', 'ComentariosController::guardar/$1', ['filter' => 'auth']);
@@ -78,4 +85,5 @@ $routes->group('Administrador', ['filter' => 'auth'], static function ($routes) 
     $routes->post('etiquetas/eliminar/(:num)', 'EtiquetasController::eliminar/$1');
 });
 $routes->post('perfil/subirFoto', 'Perfil::subirFoto');
+$routes->post('perfil/editar', 'Perfil::editar', ['filter' => 'auth']);
 

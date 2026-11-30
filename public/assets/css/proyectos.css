@@ -13,7 +13,17 @@
 .np-card__title a { color: #333; text-decoration: none; }
 .np-card__title a:hover { color: #009f58; }
 .np-card__autor { margin: 0; font-size: 13px; color: #888; }
-.np-card__desc { margin: 0; color: #666; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.np-card__desc {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
 .np-card__cta { margin-top: auto; text-align: center; }
 /* Etiquetas */
 .np-tags { display: flex; flex-wrap: wrap; gap: 6px; }

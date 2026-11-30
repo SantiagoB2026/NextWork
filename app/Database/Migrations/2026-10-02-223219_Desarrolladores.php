@@ -4,7 +4,7 @@ namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
 
-class Creadores extends Migration
+class Desarrolladores extends Migration
 {
     public function up()
     {

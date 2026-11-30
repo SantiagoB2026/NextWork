@@ -1,4 +1,5 @@
 <?= view('templates/header') ?>
+<link rel="stylesheet" href="<?= base_url('assets/css/perfil-editar.css') ?>">
 
 <main class="ext-profile">
   <div class="ew-container">
@@ -6,16 +7,17 @@
     <!-- Mensajes de feedback -->
     <?php if (session()->getFlashdata('mensaje')): ?>
         <div style="color: green; padding: 10px; background: #e6ffe6; margin-bottom: 10px; border-radius: 5px;">
-            <?= session()->getFlashdata('mensaje') ?>
+            <?= esc(session()->getFlashdata('mensaje')) ?>
         </div>
     <?php endif; ?>
     <?php if (session()->getFlashdata('error')): ?>
         <div style="color: red; padding: 10px; background: #ffe6e6; margin-bottom: 10px; border-radius: 5px;">
-            <?= session()->getFlashdata('error') ?>
+            <?= esc(session()->getFlashdata('error')) ?>
         </div>
     <?php endif; ?>
 
-    <div class="ew-cover"></div>
+    <?php $tieneBanner = ! empty($banner) && is_file(FCPATH . 'uploads/banners/' . $banner); ?>
+    <div class="ew-cover<?= $tieneBanner ? ' ew-cover--foto' : '' ?>"<?= $tieneBanner ? ' style="background-image: url(\'' . base_url('uploads/banners/' . $banner) . '\');"' : '' ?>></div>
 
     <!-- AVATAR MODIFICADO (Si hay foto, se inyecta el background-image y se oculta el texto interior) -->
     <div class="ew-avatar" id="ewAvatar" style="position: relative; overflow: hidden; background-size: cover; background-position: center; <?= (!empty($foto_perfil)) ? "background-image: url('".base_url('uploads/perfiles/'.$foto_perfil)."'); color: transparent;" : '' ?>">
@@ -25,16 +27,6 @@
           <?= esc(mb_strtoupper(mb_substr($alias ?? '', 0, 1))) ?>
       <?php endif; ?>
 
-      <!-- Formulario para cambiar la foto (Solo visible para el dueño) -->
-      <?php if ($es_el_propio_perfil): ?>
-          <form action="<?= base_url('perfil/subirFoto') ?>" method="post" enctype="multipart/form-data" id="formFoto" style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); padding: 5px 0; text-align: center; line-height: 1;">
-              <?= csrf_field() ?>    
-              <label for="inputFoto" style="color: white; cursor: pointer; font-size: 12px; display: block; width: 100%; margin: 0;">
-                  📷 Cambiar
-              </label>
-              <input type="file" name="foto" id="inputFoto" accept="image/*" style="display: none;" onchange="document.getElementById('formFoto').submit();">
-          </form>
-      <?php endif; ?>
     </div>
 
     <!-- SECCIÓN DE PRESENTACIÓN GENERAL (Se corrigió la apertura que faltaba aquí) -->
@@ -49,7 +41,10 @@
       </div>
 
       <div class="ew-actions">
-        <?php if ($id_usuario_logueado !== $id_cuenta_visitada): ?>
+        <?php if ($es_el_propio_perfil): ?>
+            <button type="button" class="ew-btn" id="btnEditarPerfil">✎ Editar</button>
+        <?php endif; ?>
+        <?php if (! $es_el_propio_perfil): ?>
             <button class="ew-btn" id="ewFollow" onclick="ewToggleFollow()">
                 + Seguir
             </button>
@@ -62,7 +57,9 @@
     </section>
 
     <p class="ew-bio" id="ewBio">
-      <?php if ($tipo === 'inversionista'): ?>
+      <?php if (! empty($descripcion)): ?>
+        <?= nl2br(esc($descripcion)) ?>
+      <?php elseif ($tipo === 'inversionista'): ?>
         Inversionista en Nextwork. Apoyo los proyectos que creo que pueden convertir
         grandes ideas en realidad.
       <?php else: ?>
@@ -154,4 +151,100 @@
 
   </div>
 </main>
-  <?= view('templates/footer') ?>
+  <?php if ($es_el_propio_perfil): ?>
+<?php
+  $inicial     = esc(mb_strtoupper(mb_substr($alias ?? '', 0, 1)));
+  $fotoValida  = ! empty($foto_perfil) && is_file(FCPATH . 'uploads/perfiles/' . $foto_perfil);
+  $bannerValido = ! empty($banner) && is_file(FCPATH . 'uploads/banners/' . $banner);
+?>
+<!-- VENTANA EMERGENTE: EDITAR PERFIL -->
+<dialog id="modalEditarPerfil" class="np-modal">
+  <form action="<?= base_url('perfil/editar') ?>" method="post" enctype="multipart/form-data" class="np-modal__form">
+    <?= csrf_field() ?>
+
+    <div class="np-modal__cab">
+      <h2>Editar perfil</h2>
+      <button type="button" class="np-modal__x" id="cerrarEditarPerfil" aria-label="Cerrar">&times;</button>
+    </div>
+
+    <?php if (session()->getFlashdata('error_editar')): ?>
+      <div class="np-modal__error"><?= esc(session()->getFlashdata('error_editar')) ?></div>
+    <?php endif; ?>
+
+    <span class="np-modal__label">Banner <small>(se recorta a 1600 × 300 px, siempre el mismo tamaño)</small></span>
+    <div id="previaBanner" class="np-modal__banner"<?= $bannerValido ? ' style="background-image: url(\'' . base_url('uploads/banners/' . $banner) . '\');"' : '' ?>></div>
+    <input type="file" name="banner" id="inputBanner" accept="image/jpeg,image/png,image/webp">
+
+    <span class="np-modal__label">Foto de perfil <small>(se recorta a cuadrado)</small></span>
+    <div class="np-modal__fila">
+      <div id="previaFoto" class="np-modal__avatar"<?= $fotoValida ? ' style="background-image: url(\'' . base_url('uploads/perfiles/' . $foto_perfil) . '\'); color: transparent;"' : '' ?>><?= $fotoValida ? '' : $inicial ?></div>
+      <input type="file" name="foto" id="inputFotoModal" accept="image/jpeg,image/png,image/webp">
+    </div>
+
+    <label class="np-modal__label" for="inputAlias">Alias</label>
+    <input type="text" name="alias" id="inputAlias" class="np-modal__input" required minlength="3" maxlength="15"
+           value="<?= esc(old('alias') ?? $alias) ?>">
+    <p class="np-modal__hint">De 3 a 15 caracteres: letras sin tildes, números y espacios.</p>
+
+    <label class="np-modal__label" for="inputDescripcion">Descripción</label>
+    <textarea name="descripcion" id="inputDescripcion" class="np-modal__input np-modal__textarea" rows="4" maxlength="500"
+              placeholder="Cuenta algo sobre ti…"><?= esc(old('descripcion') ?? ($descripcion ?? '')) ?></textarea>
+    <p class="np-modal__hint np-modal__contador"><span id="contadorDescripcion">0 / 500</span> · Si la dejas vacía se muestra el texto por defecto.</p>
+
+    <p class="np-modal__hint">Imágenes JPG, PNG o WebP de hasta 4 MB. Si no eliges archivo, se conserva el actual.</p>
+
+    <div class="np-modal__acciones">
+      <button type="button" class="ew-btn ew-btn-outline" id="cancelarEditarPerfil">Cancelar</button>
+      <button type="submit" class="ew-btn">Guardar cambios</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  var modal = document.getElementById('modalEditarPerfil');
+  var abrir = document.getElementById('btnEditarPerfil');
+  if (!modal || !abrir) { return; }
+
+  abrir.addEventListener('click', function () { modal.showModal(); });
+  document.getElementById('cerrarEditarPerfil').addEventListener('click', function () { modal.close(); });
+  document.getElementById('cancelarEditarPerfil').addEventListener('click', function () { modal.close(); });
+
+  // Clic en el fondo oscuro = cerrar
+  modal.addEventListener('click', function (e) { if (e.target === modal) { modal.close(); } });
+
+  // Vista previa de la imagen elegida (y aviso si pesa más de 4 MB)
+  function previsualizar(input, destino) {
+    input.addEventListener('change', function () {
+      var archivo = input.files[0];
+      if (!archivo) { return; }
+      if (archivo.size > 4 * 1024 * 1024) {
+        alert('La imagen pesa más de 4 MB. Elige una más liviana.');
+        input.value = '';
+        return;
+      }
+      destino.style.backgroundImage = "url('" + URL.createObjectURL(archivo) + "')";
+      destino.style.color = 'transparent';
+    });
+  }
+  previsualizar(document.getElementById('inputBanner'), document.getElementById('previaBanner'));
+  previsualizar(document.getElementById('inputFotoModal'), document.getElementById('previaFoto'));
+
+  // Contador de caracteres de la descripción
+  var campoDescripcion = document.getElementById('inputDescripcion');
+  var contador = document.getElementById('contadorDescripcion');
+  if (campoDescripcion && contador) {
+    var actualizar = function () { contador.textContent = campoDescripcion.value.length + ' / 500'; };
+    campoDescripcion.addEventListener('input', actualizar);
+    actualizar();
+  }
+
+  <?php if (session()->getFlashdata('error_editar')): ?>
+  // Si hubo un error al guardar, la ventana se vuelve a abrir mostrando el mensaje
+  modal.showModal();
+  <?php endif; ?>
+})();
+</script>
+<?php endif; ?>
+
+<?= view('templates/footer') ?>

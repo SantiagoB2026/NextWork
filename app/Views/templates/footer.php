@@ -5,7 +5,7 @@
     <div class="footer-top">
       <!-- Columna 1: Isotipos superior izquierdo -->
       <div class="footer-logo-symbol">
-        <img src="../assets/img/Logo_Nextwork_Blanco.png" alt="Logo Nextwork">
+        <img src="<?= base_url('assets/img/Logo_Nextwork_Blanco.png') ?>" alt="Logo Nextwork">
       </div>
 
       <!-- Columna 2: Descubrir (en 2 subcolumnas) -->
@@ -38,18 +38,18 @@
       <div class="footer-col footer-col-about">
         <h4>Acerca de nosotros</h4>
         <ul>
-          <li><a href="#">Acerca de nosotros</a></li>
-          <li><a href="#">Confianza y<br>seguridad</a></li>
-          <li><a href="#">Política de privacidad</a></li>
-          <li><a href="#">Términos de uso</a></li>
-          <li><a href="#">Recursos de marca</a></li>
+          <li><a href="<?= site_url('acerca-de-nosotros') ?>">Acerca de nosotros</a></li>
+          <li><a href="<?= site_url('confianza-y-seguridad') ?>">Confianza y<br>seguridad</a></li>
+          <li><a href="<?= site_url('politica-de-privacidad') ?>">Política de privacidad</a></li>
+          <li><a href="<?= site_url('terminos-de-uso') ?>">Términos de uso</a></li>
+          <li><a href="<?= site_url('recursos-de-marca') ?>">Recursos de marca</a></li>
         </ul>
       </div>
     </div>
 
     <!-- SECCIÓN 2: Logotipo gigante centrado -->
     <div class="footer-mega-brand">
-      <img src="../assets/img/logoblancocompleto.png" class="logo-footer" alt="Logo Nextwork">
+      <img src="<?= base_url('assets/img/logoblancocompleto.png') ?>" class="logo-footer" alt="Logo Nextwork">
     </div>
 
     <!-- SECCIÓN 3: Redes sociales centradas -->
@@ -69,7 +69,7 @@
       </a>
 
       <!-- YouTube (Icono + texto) -->
-      <a href="#" class="youtube-link" aria-label="YouTube">
+      <a href="https://youtube.com/@nextwork-pbc26?si=YWhx69afcyQ-VAyY" class="youtube-link" aria-label="YouTube">
         <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
           <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
         </svg>

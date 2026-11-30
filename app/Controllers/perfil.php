@@ -1,8 +1,10 @@
 <?php
 namespace App\Controllers;
 
+use App\Libraries\ImagenesPerfil;
 use App\Models\DonacionModel;
 use App\Models\ProyectoModel;
+use App\Models\UserModel;
 
 class Perfil extends BaseController
 {
@@ -79,6 +81,8 @@ class Perfil extends BaseController
             'email'               => $session->get('email'),
             'tipo'                => $tipoVisitado,
             'foto_perfil'         => $usuarioDb['foto_perfil'] ?? null,
+            'banner'              => $usuarioDb['banner'] ?? null,
+            'descripcion'         => $usuarioDb['descripcion'] ?? null,
             'proyectos'           => $proyectos,
             'stats'               => $stats,
             'puede_crear'         => $esPropio && $tipoVisitado === 'desarrollador' && ! $limiteAlcanzado,
@@ -130,5 +134,111 @@ class Perfil extends BaseController
         }
 
         return redirect()->back()->with('error', 'Error al subir el archivo.');
+    }
+
+    /** POST perfil/editar : cambia alias, descripción, foto de perfil y banner desde la ventana emergente */
+    public function editar()
+    {
+        $session   = session();
+        $idUsuario = (int) $session->get('id');
+
+        if (! $idUsuario) {
+            return redirect()->to(base_url('login'));
+        }
+
+        $volver = redirect()->to(base_url('perfil'));
+        $alias  = trim((string) $this->request->getPost('alias'));
+
+        // Mismas reglas que el registro, pero con el límite real de la columna (15 caracteres)
+        $validacion = \Config\Services::validation();
+        $validacion->setRules(['alias' => 'required|alpha_numeric_space|min_length[3]|max_length[15]']);
+
+        if (! $validacion->run(['alias' => $alias])) {
+            return $volver->withInput()->with('error_editar', 'El alias debe tener entre 3 y 15 caracteres (letras sin tildes, números y espacios).');
+        }
+
+        $repetido = (new UserModel())->where('alias', $alias)->where('id_usuario !=', $idUsuario)->first();
+        if ($repetido !== null) {
+            return $volver->withInput()->with('error_editar', 'Ese alias ya está en uso. Elige otro.');
+        }
+
+        // Descripción del perfil (opcional, hasta 500 caracteres; si queda vacía vuelve el texto por defecto)
+        $descripcion = str_replace("\r\n", "\n", trim((string) $this->request->getPost('descripcion')));
+        $descripcion = preg_replace('/\R{3,}/u', "\n\n", $descripcion); // máximo una línea en blanco seguida
+
+        if (mb_strlen($descripcion) > 500) {
+            return $volver->withInput()->with('error_editar', 'La descripción no puede superar los 500 caracteres.');
+        }
+
+        $db     = \Config\Database::connect();
+        $actual = $db->table('Usuario')->where('id_usuario', $idUsuario)->get()->getRowArray();
+
+        if (! $actual) {
+            return $volver->with('error', 'No se encontró tu cuenta.');
+        }
+
+        // Imágenes (opcionales): se procesan antes de tocar la base de datos
+        $foto   = $this->request->getFile('foto');
+        $banner = $this->request->getFile('banner');
+        $nuevaFoto = $nuevoBanner = null;
+
+        try {
+            if ($foto !== null && $foto->getError() !== UPLOAD_ERR_NO_FILE) {
+                $nuevaFoto = ImagenesPerfil::guardar($foto, 'perfiles', ImagenesPerfil::FOTO_ANCHO, ImagenesPerfil::FOTO_ALTO);
+            }
+            if ($banner !== null && $banner->getError() !== UPLOAD_ERR_NO_FILE) {
+                $nuevoBanner = ImagenesPerfil::guardar($banner, 'banners', ImagenesPerfil::BANNER_ANCHO, ImagenesPerfil::BANNER_ALTO);
+            }
+        } catch (\RuntimeException $e) {
+            // Si una de las dos falla, no se guarda nada
+            ImagenesPerfil::borrar('perfiles', $nuevaFoto);
+            ImagenesPerfil::borrar('banners', $nuevoBanner);
+
+            return $volver->withInput()->with('error_editar', $e->getMessage());
+        }
+
+        $cambios = [
+            'alias'       => $alias,
+            'descripcion' => $descripcion !== '' ? $descripcion : null,
+            'updated_at'  => date('Y-m-d H:i:s'),
+        ];
+        if ($nuevaFoto !== null) {
+            $cambios['foto_perfil'] = $nuevaFoto;
+        }
+        if ($nuevoBanner !== null) {
+            $cambios['banner'] = $nuevoBanner;
+        }
+
+        $db->transStart();
+        $db->table('Usuario')->where('id_usuario', $idUsuario)->update($cambios);
+
+        // El nombre del autor se guarda como texto en cada proyecto: se actualiza para que no quede el alias viejo
+        if ($alias !== $actual['alias']) {
+            $db->table('Proyectos')->where('id_usuario', $idUsuario)->update(['autor' => $alias]);
+        }
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            ImagenesPerfil::borrar('perfiles', $nuevaFoto);
+            ImagenesPerfil::borrar('banners', $nuevoBanner);
+
+            return $volver->withInput()->with('error_editar', 'No se pudieron guardar los cambios. Inténtalo de nuevo.');
+        }
+
+        // Ya guardado: se borran los archivos anteriores que se reemplazaron
+        if ($nuevaFoto !== null) {
+            ImagenesPerfil::borrar('perfiles', $actual['foto_perfil'] ?? null);
+        }
+        if ($nuevoBanner !== null) {
+            ImagenesPerfil::borrar('banners', $actual['banner'] ?? null);
+        }
+
+        // La sesión también se actualiza (el avatar del header sale de ahí)
+        $session->set(['alias' => $alias]);
+        if ($nuevaFoto !== null) {
+            $session->set(['foto_perfil' => $nuevaFoto]);
+        }
+
+        return $volver->with('mensaje', 'Perfil actualizado correctamente.');
     }
 }
