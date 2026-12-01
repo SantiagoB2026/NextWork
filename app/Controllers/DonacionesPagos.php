@@ -43,7 +43,7 @@ class DonacionesPagos extends BaseController
         
 
         // Asegurate de que el nombre de sesión coincida con tu Login (ej. 'id_usuario' o 'usuario_id')
-        $idUsuario = (int) session->get('id');
+        $idUsuario = (int) session()->get('id');
             if ((int) $proyecto['id_usuario'] === $idUsuario) {
                 return redirect()->back()->with('error', 'No podés donar a tu propio proyecto.');
         }
@@ -107,17 +107,18 @@ class DonacionesPagos extends BaseController
 
     private function volver()
     {
+
         $paymentId = $this->request->getGet('payment_id');
         if (! $paymentId || $paymentId === 'null') {
             return redirect()->to('/usuario/donaciones')->with('error', 'El pago no se completó.');
         }
 
         $donacion = $this->sincronizarPago($paymentId);
-        if ($donacion === null || $donacion['id_usuario'] != session('id_usuario')) {
-            return redirect()->to('/panel')->with('error', 'No encontramos esa donación.');
+        if ($donacion === null || (int) $donacion['id_usuario'] !== (int) session()->get('id')) {
+            return redirect()->to('usuario/donaciones')->with('error', 'No encontramos esa donación.');
         }
 
-        return view('Donaciones/resultado', ['Donaciones' => $donacion]);
+        return view('Donaciones/resultado', ['donacion' => $donacion]);
     }
 
     // Pregunta a Mercado Pago cómo está el pago y actualiza la donación
