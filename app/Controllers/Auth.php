@@ -21,7 +21,7 @@ class Auth extends BaseController
                 'nombre'             => 'required|max_length[50]',
                 'apellido'           => 'required|max_length[50]',
                 'contraseña'         => 'required',
-                'tipo'               => 'required|in_list[inversionista,desarrollador]',
+                'tipo'               => 'required|in_list[usuario, admin]',
                 'correo_electronico' => 'required|valid_email|is_unique[Usuario.correo_electronico]',
                 'fecha_nacimiento'   => 'required|valid_date' 
     ];

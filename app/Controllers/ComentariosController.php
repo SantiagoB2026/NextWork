@@ -22,7 +22,7 @@ class ComentariosController extends BaseController
             throw PageNotFoundException::forPageNotFound('No existe el proyecto solicitado.');
         }
 
-        if (! in_array($acceso['tipo'], ['desarrollador', 'inversionista'], true)) {
+        if (! in_array($acceso['tipo'], ['usuario'], true)) {
             return $volver->with('error', 'Tu tipo de cuenta no puede comentar.');
         }
 

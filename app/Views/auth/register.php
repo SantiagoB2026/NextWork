@@ -62,18 +62,6 @@
                 </div>
             </div>
 
-            <!-- Selector de Rol - Vacio por defecto -->
-            <div class="form-group">
-                <label class="form-label">Selecciona tu Rol</label>
-                <div class="role-selector-container">
-                    <input type="radio" class="radio-hidden" name="tipo" id="rol_inversionista" value="inversionista" required <?= old('tipo') == 'inversionista' ? 'checked' : '' ?>>
-                    <label class="role-btn-label" for="rol_inversionista">Inversionista</label>
-                   
-                    <input type="radio" class="radio-hidden" name="tipo" id="rol_desarrollador" value="desarrollador" <?= old('tipo') == 'desarrollador' ? 'checked' : '' ?>>
-                    <label class="role-btn-label" for="rol_desarrollador">Desarrollador</label>
-                </div>
-            </div>
-
 
             <div class="form-actions">
                 <button type="submit" class="btn-submit">Crear cuenta</button>

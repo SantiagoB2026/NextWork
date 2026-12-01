@@ -25,7 +25,7 @@ $routes->get('recursos-de-marca', 'Paginas::marca');
 // --- PÁGINA DE UN PROYECTO (pública: cada rol ve su versión) ---
 $routes->get('proyecto/(:num)', 'ProyectosController::ver/$1');
 $routes->post('proyecto/(:num)/comentar', 'ComentariosController::guardar/$1', ['filter' => 'auth']);
-$routes->post('proyecto/(:num)/calificar', 'CalificacionesController::guardar/$1', ['filter' => 'isInversionista']);
+$routes->post('proyecto/(:num)/calificar', 'CalificacionesController::guardar/$1', ['filter' => 'auth']);
 
 // --- MENSAJES: chat 1 a 1 entre desarrolladores, y entre desarrolladores e inversionistas ---
 $routes->get('mensajes', 'ChatController::index', ['filter' => 'auth']);
@@ -46,7 +46,7 @@ $routes->group('perfil', ['filter' => 'auth'], function($routes) {
 });
 
 // --- RESTRICCIÓN: SOLO DESARROLLADORES (Tus Proyectos) ---
-$routes->group('desarrollador', ['filter' => 'isDesarrollador'], function($routes) {
+$routes->group('usuario', ['filter' => 'auth'], function($routes) {
     $routes->get('proyectos', 'ProyectosController::mios');
     // Proyectos conjuntos: invitar a otro desarrollador y responder invitaciones
     $routes->post('proyectos/(:num)/invitar', 'ColaboradoresController::invitar/$1');
@@ -64,7 +64,7 @@ $routes->group('desarrollador', ['filter' => 'isDesarrollador'], function($route
 
 
 // --- RESTRICCIÓN: SOLO INVERSIONISTAS (donar y ver sus inversiones) ---
-$routes->group('inversionista', ['filter' => 'isInversionista'], function($routes) {
+$routes->group('usuario', ['filter' => 'auth'], function($routes) {
     $routes->get('donaciones', 'DonacionesController::mias');
     $routes->get('proyectos/(:num)/donar', 'DonacionesController::formulario/$1');
     $routes->post('proyectos/(:num)/donar', 'DonacionesController::guardar/$1');
@@ -96,3 +96,4 @@ $routes->group('Donaciones', ['filter' => 'auth'], static function ($routes) {
  $routes->get('pendiente', 'Donaciones::pendiente');
 });
 $routes->post('Donaciones/webhook', 'Donaciones::webhook');
+

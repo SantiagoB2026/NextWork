@@ -33,8 +33,8 @@ class ColaboradoresController extends BaseController
 
         $invitado = (new UserModel())->where('alias', $alias)->first();
 
-        if ($invitado === null || ($invitado['tipo'] ?? null) !== 'desarrollador') {
-            return $volver->with('error', 'No existe un desarrollador con ese alias.');
+        if ($invitado === null || ($invitado['tipo'] ?? null) !== 'admin') {
+            return $volver->with('error', 'No existe un usuario con ese alias.');
         }
 
         $idInvitado = (int) $invitado['id_usuario'];
