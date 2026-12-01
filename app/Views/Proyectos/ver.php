@@ -6,8 +6,9 @@ $idProyecto    = (int) $proyecto['id_proyecto'];
 $falta         = max(0, (float) $proyecto['dinero_conseguir'] - (float) $proyecto['recaudado']);
 $idCreador     = (int) ($proyecto['id_usuario'] ?? 0);
 // Todo el equipo son desarrolladores: pueden escribirles inversionistas y otros desarrolladores
-$puedeEscribir = \App\Models\MensajeModel::puedenChatear($tipo, 'desarrollador');
-$puedeComentar = in_array($tipo, ['desarrollador', 'inversionista'], true);
+$esUsuario     = $yo > 0 && $tipo !== 'admin';
+$puedeEscribir = $esUsuario;
+$puedeComentar = $esUsuario;
 $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
 ?>
 
@@ -33,9 +34,7 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
 
     <div class="np-detalle">
         <section class="np-detalle__main">
-            <?php if ($tipo === 'inversionista'): ?>
-                <span class="np-insignia">Vista de inversionista</span>
-            <?php elseif ($esDueno): ?>
+            <?php if ($esDueno): ?>
                 <span class="np-insignia">Tu proyecto</span>
             <?php elseif ($esColaborador): ?>
                 <span class="np-insignia">Eres parte del equipo</span>
@@ -110,10 +109,11 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
 
 
             <?php if ($esDueno): ?>
-                <form action="<?= site_url('desarrollador/proyectos/' . $idProyecto . '/invitar') ?>" method="POST" class="np-invitar">
-                    <?= csrf_field() ?>
-                    <input type="text" name="alias" class="np-form__input" maxlength="30" required
-                           placeholder="Alias del desarrollador a invitar">
+                <form action="<?= site_url('usuario/proyectos/' . $idProyecto . '/invitar') ?>" method="POST" class="np-invitar">
+                <?= csrf_field() ?>
+                <input type="text" name="alias" class="np-form__input" maxlength="30" required
+           placeholder="Alias del usuario a invitar">
+
                     <button type="submit" class="np-btn np-btn--verde">Invitar al equipo</button>
                 </form>
                 <?php if (! empty($invitados)): ?>
@@ -136,7 +136,7 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
                             <div class="np-imagen-item">
                                 <img src="<?= base_url('uploads/proyectos/' . $img['archivo']) ?>" alt="Imagen del proyecto" loading="lazy">
                                 <?php if ($i === 0): ?><span class="np-chip-portada">Portada</span><?php endif; ?>
-                                <form action="<?= site_url('desarrollador/imagenes/' . (int) $img['id_imagen'] . '/eliminar') ?>" method="POST"
+                                <form action="<?= site_url('usuario/imagenes/' . (int) $img['id_imagen'] . '/eliminar') ?>" method="POST"
                                       onsubmit="return confirm('¿Eliminar esta imagen?');">
                                     <?= csrf_field() ?>
                                     <button type="submit" class="np-link-peligro">Eliminar</button>
@@ -147,7 +147,7 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
                 <?php endif; ?>
 
                 <?php if (count($imagenes) < $maxImagenes): ?>
-                    <form action="<?= site_url('desarrollador/proyectos/' . $idProyecto . '/imagenes') ?>" method="POST"
+                    <form action="<?= site_url('usuario/proyectos/' . $idProyecto . '/imagenes') ?>" method="POST"
                           enctype="multipart/form-data" class="np-subir">
                         <?= csrf_field() ?>
                         <input type="file" name="imagenes[]" accept="image/jpeg,image/png,image/webp" multiple required>
@@ -179,9 +179,12 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
             <div id="calificacion" class="np-rating">
                 <?= view('Proyectos/_estrellas', ['proy' => $proyecto]) ?>
 
-                <?php if ($tipo === 'inversionista'): ?>
+                <?php if ($esUsuario && ! $esEquipo): ?>
+                    <?php if ($miAporte > 0): ?>
                     <form action="<?= site_url('proyecto/' . $idProyecto . '/calificar') ?>" method="POST" class="np-rating-form">
+
                         <?= csrf_field() ?>
+
                         <p class="np-nota" style="margin: 8px 0 4px;"><?= $miCalificacion > 0 ? 'Tu calificación (puedes cambiarla):' : 'Califica este proyecto:' ?></p>
                         <div class="np-rating-input">
                             <?php for ($i = 5; $i >= 1; $i--): ?>
@@ -191,47 +194,45 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
                         </div>
                         <button type="submit" class="np-btn np-btn--borde">Guardar calificación</button>
                     </form>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
 
-                        <?php if ($tipo === 'inversionista'): ?>
-                <?php if ($miAporte > 0): ?>
-                    <p class="np-miaporte">Tu aporte hasta ahora: <strong><?= dinero($miAporte) ?></strong></p>
-                <?php endif; ?>
-                <?php if (! $financiado): ?>
-                    <a class="np-btn np-btn--verde np-btn--block" href="<?= site_url('inversionista/proyectos/' . $idProyecto . '/donar') ?>">
-                        Donar a este proyecto
-                    </a>
-                <?php else: ?>
-                    <p class="np-nota">Este proyecto ya alcanzó su meta y no recibe más donaciones.</p>
-                <?php endif; ?>
-                <?php if ($idCreador > 0): ?>
-                    <a class="np-btn np-btn--borde np-btn--block" href="<?= site_url('mensajes/' . $idCreador) ?>">
-                        Escribir al desarrollador
-                    </a>
-                <?php endif; ?>
-            <?php elseif ($esEquipo): ?>
-                <p class="np-nota">Así ven los inversionistas este proyecto. La barra se llena con cada donación.</p>
-                <?php if ($esDueno): ?>
-                    <form action="<?= site_url('desarrollador/proyectos/' . $idProyecto . '/eliminar') ?>" method="POST"
-                          onsubmit="return confirm('¿Estás seguro de eliminar este proyecto? Esta acción no se puede deshacer.');"
-                          style="margin-top: 12px;">
-                        <?= csrf_field() ?>
-                        <button type="submit" class="np-btn np-btn--block" style="background-color: #dc3545; color: #fff; border: none;">
-                            Eliminar proyecto
-                        </button>
-                    </form>
-                <?php endif; ?>
-            <?php elseif ($tipo === null): ?>
-                <a class="np-btn np-btn--verde np-btn--block" href="<?= site_url('login') ?>">Inicia sesión para donar</a>
-                <p class="np-nota">Solo las cuentas de inversionista pueden donar.</p>
-            <?php else: ?>
-                <p class="np-nota">Solo las cuentas de inversionista pueden donar a los proyectos.</p>
-            <?php endif; ?>
-        </aside>
-
-    </div>
-
+                        <?php if ($esEquipo): ?>
+    <p class="np-nota">Así ven los usuarios este proyecto. La barra se llena con cada donación.</p>
+    <?php if ($esDueno): ?>
+        <form action="<?= site_url('usuario/proyectos/' . $idProyecto . '/eliminar') ?>" method="POST"
+              onsubmit="return confirm('¿Estás seguro de eliminar este proyecto? Esta acción no se puede deshacer.');"
+              style="margin-top: 12px;">
+            <?= csrf_field() ?>
+            <button type="submit" class="np-btn np-btn--block" style="background-color: #dc3545; color: #fff; border: none;">
+                Eliminar proyecto
+            </button>
+        </form>
+    <?php endif; ?>
+<?php elseif ($esUsuario): ?>
+    <?php if ($miAporte > 0): ?>
+        <p class="np-miaporte">Tu aporte hasta ahora: <strong><?= dinero($miAporte) ?></strong></p>
+    <?php endif; ?>
+    <?php if (! $financiado): ?>
+        <a class="np-btn np-btn--verde np-btn--block" href="<?= site_url('usuario/proyectos/' . $idProyecto . '/donar') ?>">
+            Donar a este proyecto
+        </a>
+    <?php else: ?>
+        <p class="np-nota">Este proyecto ya alcanzó su meta y no recibe más donaciones.</p>
+    <?php endif; ?>
+    <?php if ($idCreador > 0): ?>
+        <a class="np-btn np-btn--borde np-btn--block" href="<?= site_url('mensajes/' . $idCreador) ?>">
+            Escribir al creador
+        </a>
+    <?php endif; ?>
+<?php elseif ($tipo === null): ?>
+    <a class="np-btn np-btn--verde np-btn--block" href="<?= site_url('login') ?>">Inicia sesión para donar</a>
+<?php else: ?>
+    <p class="np-nota">Los administradores no pueden donar a los proyectos.</p>
+<?php endif; ?>
+</aside>
+</div>
     <?php if ($esEquipo): ?>
         <section class="np-panel np-panel--ancho">
             <h2 class="np-subtitulo">Últimos aportes</h2>
@@ -281,12 +282,12 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
                         <div class="np-comentario__cab">
                             <strong>@<?= esc($c['alias'] ?? 'cuenta eliminada') ?></strong>
                             <small>
-                                <?php if ((int) $c['id_usuario'] === $idCreador): ?>Creador
-                                <?php elseif (! empty($c['tipo'])): ?><?= esc(ucfirst($c['tipo'])) ?><?php endif; ?>
-                                · <?= esc(date('d/m/Y H:i', strtotime($c['created_at']))) ?>
+                 <?php if ((int) $c['id_usuario'] === $idCreador): ?>Creador · <?php endif; ?>
+                    <?= esc(date('d/m/Y H:i', strtotime($c['created_at']))) ?>
                             </small>
-                            <?php if ($esEquipo): ?>
-                                <form action="<?= site_url('desarrollador/comentarios/' . (int) $c['id_comentario'] . '/eliminar') ?>" method="POST"
+                <?php if ($esEquipo): ?>
+                        <form action="<?= site_url('usuario/comentarios/' . (int) $c['id_comentario'] . '/eliminar') ?>" method="POST"
+
                                       onsubmit="return confirm('¿Eliminar este comentario?');" class="np-comentario__borrar">
                                     <?= csrf_field() ?>
                                     <button type="submit" class="np-link-peligro">Eliminar</button>
@@ -304,4 +305,4 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
     </section>
 </main>
 
-<?= view('templates/footer') ?>
+<?= view('templates/footer') ?>z

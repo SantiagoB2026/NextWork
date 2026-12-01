@@ -28,7 +28,7 @@ class ColaboradoresController extends BaseController
         $alias = ltrim(trim((string) $this->request->getPost('alias')), '@');
 
         if ($alias === '') {
-            return $volver->with('error', 'Escribe el alias del desarrollador que quieres invitar.');
+            return $volver->with('error', 'Escribe el alias del usuario que quieres invitar.');
         }
 
         $invitado = (new UserModel())->where('alias', $alias)->first();
@@ -46,7 +46,7 @@ class ColaboradoresController extends BaseController
         $colaboradores = new ColaboradorModel();
 
         if ($colaboradores->existe($idProyecto, $idInvitado) !== null) {
-            return $volver->with('error', 'Ese desarrollador ya fue invitado o ya forma parte del equipo.');
+            return $volver->with('error', 'Ese usuario ya fue invitado o ya forma parte del equipo.');
         }
 
         $colaboradores->invitar($idProyecto, $idInvitado);
@@ -73,7 +73,7 @@ class ColaboradoresController extends BaseController
         $invitacion    = $colaboradores->existe($idProyecto, $yo);
 
         if ($invitacion === null || $invitacion['estado'] !== 'pendiente') {
-            return redirect()->to('desarrollador/proyectos')->with('error', 'No tienes una invitación pendiente para ese proyecto.');
+            return redirect()->to('usuario/proyectos')->with('error', 'No tienes una invitación pendiente para ese proyecto.');
         }
 
         $colaboradores->responder($idProyecto, $yo, $aceptar);
@@ -82,6 +82,6 @@ class ColaboradoresController extends BaseController
             return redirect()->to('proyecto/' . $idProyecto)->with('exito', '¡Ahora eres parte del equipo de este proyecto!');
         }
 
-        return redirect()->to('desarrollador/proyectos')->with('exito', 'Invitación rechazada.');
+        return redirect()->to('usuario/proyectos')->with('exito', 'Invitación rechazada.');
     }
 }

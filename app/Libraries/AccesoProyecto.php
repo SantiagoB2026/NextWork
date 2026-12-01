@@ -13,14 +13,15 @@ class AccesoProyecto
 {
     public static function de(array $proyecto): array
     {
-        $tipo = session()->get('isLoggedIn') ? session()->get('tipo') : null;
-        $yo   = (int) session()->get('id');
-        $id   = (int) $proyecto['id_proyecto'];
+        $tipo      = session()->get('isLoggedIn') ? session()->get('tipo') : null;
+        $yo        = (int) session()->get('id');
+        $id        = (int) $proyecto['id_proyecto'];
+        $esUsuario = $yo > 0 && $tipo !== 'admin';
 
-        $esDueno       = $tipo === 'desarrollador' && (int) ($proyecto['id_usuario'] ?? 0) === $yo;
-        $esColaborador = $tipo === 'desarrollador' && ! $esDueno && (new ColaboradorModel())->esColaborador($id, $yo);
+        $esDueno       = $esUsuario && (int) ($proyecto['id_usuario'] ?? 0) === $yo;
+        $esColaborador = $esUsuario && ! $esDueno && (new ColaboradorModel())->esColaborador($id, $yo);
         $esEquipo      = $esDueno || $esColaborador;
-        $esDonante     = $tipo === 'inversionista' && (new DonacionModel())->totalDeUsuarioEnProyecto($yo, $id) > 0;
+        $esDonante     = $esUsuario && ! $esEquipo && (new DonacionModel())->totalDeUsuarioEnProyecto($yo, $id) > 0;
         $financiado    = ! empty($proyecto['financiado_at']);
 
         return [
@@ -36,3 +37,4 @@ class AccesoProyecto
         ];
     }
 }
+

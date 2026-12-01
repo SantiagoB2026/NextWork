@@ -29,7 +29,7 @@ class ProyectosController extends BaseController
     public function nuevo()
     {
         if ((new ProyectoModel())->alcanzoLimite((int) session()->get('id'))) {
-            return redirect()->to('desarrollador/proyectos')->with('error', $this->mensajeLimite());
+            return redirect()->to('usuario/proyectos')->with('error', $this->mensajeLimite());
         }
 
         return $this->vistaMisProyectos(true);
@@ -73,7 +73,7 @@ class ProyectosController extends BaseController
         $model     = new ProyectoModel();
 
         if ($model->alcanzoLimite($idUsuario)) {
-            return redirect()->to('desarrollador/proyectos')->with('error', $this->mensajeLimite());
+            return redirect()->to('usuario/proyectos')->with('error', $this->mensajeLimite());
         }
 
         $reglas = [
@@ -117,7 +117,7 @@ class ProyectosController extends BaseController
 
         // Las imágenes se guardan una vez creado el proyecto; si alguna falla, el proyecto igual queda publicado
         $imagenes  = ImagenesProyecto::guardar((int) $idNuevo, $this->request);
-        $respuesta = redirect()->to('desarrollador/proyectos')->with('exito', 'Proyecto publicado con éxito.');
+        $respuesta = redirect()->to('usuario/proyectos')->with('exito', 'Proyecto publicado con éxito.');
 
         if (! empty($imagenes['errores'])) {
             $respuesta = $respuesta->with('error', 'El proyecto se publicó, pero: ' . implode(' ', $imagenes['errores']));
@@ -194,6 +194,6 @@ class ProyectosController extends BaseController
             return redirect()->to('proyecto/' . $id)->with('error', 'No se pudo eliminar el proyecto.');
         }
 
-        return redirect()->to('desarrollador/proyectos')->with('exito', 'Proyecto eliminado correctamente.');
+        return redirect()->to('usuario/proyectos')->with('exito', 'Proyecto eliminado correctamente.');
     }
 }

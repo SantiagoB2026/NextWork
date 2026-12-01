@@ -42,24 +42,23 @@
         </form>
 
         <!-- Grupo de Botones / Control de sesión PHP -->
-        <div class="button-group">
-            <?php if (session()->get('isLoggedIn')): ?>
-                <?php if (in_array(session()->get('tipo'), ['desarrollador', 'inversionista'], true)): ?>
-                    
-                <?php endif; ?>
-                <?php if (session()->get('tipo') === 'desarrollador'): ?>
-                    <?php $invPendientes = (new \App\Models\ColaboradorModel())->contarPendientes((int) session()->get('id')); ?>
-                    <a href="<?= site_url('desarrollador/proyectos') ?>" class="btn btn-login">Mis proyectos<?php if ($invPendientes > 0): ?> <span class="np-badge"><?= $invPendientes ?></span><?php endif; ?></a>
-                <?php elseif (session()->get('tipo') === 'inversionista'): ?>
-                    <a href="<?= site_url('inversionista/donaciones') ?>" class="btn btn-login">Mis inversiones</a>
-                <?php endif; ?>
-                <a href="<?= site_url('logout') ?>" class="btn btn-cerrar">Cerrar Sesión</a>
-            <?php else: ?>
-                <!-- Elementos por si no ha iniciado sesión, alineados al diseño -->
-                <a href="<?= site_url('register') ?>" class="btn btn-register">Registrarse</a>
-                <a href="<?= site_url('login') ?>" class="btn btn-login">Iniciar sesión</a>
-            <?php endif; ?>
-        </div>
+       <div class="button-group">
+    <?php if (session()->get('isLoggedIn')): ?>
+        <?php if (session()->get('tipo') !== 'admin'): ?>
+            <?php $invPendientes = (new \App\Models\ColaboradorModel())->contarPendientes((int) session()->get('id')); ?>
+            <a href="<?= site_url('usuario/proyectos') ?>" class="btn btn-login">
+                Mis proyectos<?php if ($invPendientes > 0): ?> <span class="np-badge"><?= $invPendientes ?></span><?php endif; ?>
+            </a>
+            <a href="<?= site_url('usuario/donaciones') ?>" class="btn btn-login">Mis inversiones</a>
+        <?php endif; ?>
+        <a href="<?= site_url('logout') ?>" class="btn btn-cerrar">Cerrar Sesión</a>
+    <?php else: ?>
+        <!-- Elementos por si no ha iniciado sesión, alineados al diseño -->
+        <a href="<?= site_url('register') ?>" class="btn btn-register">Registrarse</a>
+        <a href="<?= site_url('login') ?>" class="btn btn-login">Iniciar sesión</a>
+    <?php endif; ?>
+</div>
+
 
         <!-- EL AVATAR AHORA ES INTELIGENTE -->
         <?php if (session()->get('isLoggedIn')): ?>

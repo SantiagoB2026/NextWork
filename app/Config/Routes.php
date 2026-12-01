@@ -39,37 +39,34 @@ $routes->post('login', 'Auth::processLogin');
 $routes->get('register', 'Auth::register', ['filter' => 'redirectIfAuth']);
 $routes->post('register', 'Auth::processRegister'); 
 
-// --- RUTAS PROTEGIDAS GENERALES (Perfil de usuario) ---
+// --- RUTAS DE USUARIO LOGUEADO (Proyectos y Donaciones) ---
 $routes->group('perfil', ['filter' => 'auth'], function($routes) {
-    $routes->get('/', 'Perfil::index');
-    $routes->get('(:num)', 'Perfil::index/$1');
+        //PERFIL
+        $routes->get('/', 'Perfil::index');
+        $routes->get('(:num)', 'Perfil::index/$1');
 });
-
-// --- RESTRICCIÓN: SOLO DESARROLLADORES (Tus Proyectos) ---
 $routes->group('usuario', ['filter' => 'auth'], function($routes) {
+    // Proyectos
     $routes->get('proyectos', 'ProyectosController::mios');
-    // Proyectos conjuntos: invitar a otro desarrollador y responder invitaciones
+    $routes->get('proyectos/nuevo', 'ProyectosController::nuevo');
+    $routes->post('proyectos/guardar', 'ProyectosController::guardar');
+    $routes->post('proyectos/(:num)/eliminar', 'ProyectosController::eliminar/$1');
+
+    // Colaboradores e invitaciones
     $routes->post('proyectos/(:num)/invitar', 'ColaboradoresController::invitar/$1');
     $routes->post('invitaciones/(:num)/aceptar', 'ColaboradoresController::aceptar/$1');
     $routes->post('invitaciones/(:num)/rechazar', 'ColaboradoresController::rechazar/$1');
 
-    // Imágenes del proyecto y moderación de comentarios (el controlador comprueba que seas del equipo)
-   $routes->post('proyectos/(:num)/imagenes', 'ImagenesController::subir/$1');
+    // Imágenes y moderación de comentarios
+    $routes->post('proyectos/(:num)/imagenes', 'ImagenesController::subir/$1');
     $routes->post('imagenes/(:num)/eliminar', 'ImagenesController::eliminar/$1');
     $routes->post('comentarios/(:num)/eliminar', 'ComentariosController::eliminar/$1');
-    $routes->get('proyectos/nuevo', 'ProyectosController::nuevo');
-    $routes->post('proyectos/guardar', 'ProyectosController::guardar'); 
-    $routes->post('proyectos/(:num)/eliminar', 'ProyectosController::eliminar/$1');
-});
 
-
-// --- RESTRICCIÓN: SOLO INVERSIONISTAS (donar y ver sus inversiones) ---
-$routes->group('usuario', ['filter' => 'auth'], function($routes) {
+    // Donaciones / Inversiones
     $routes->get('donaciones', 'DonacionesController::mias');
     $routes->get('proyectos/(:num)/donar', 'DonacionesController::formulario/$1');
     $routes->post('proyectos/(:num)/donar', 'DonacionesController::guardar/$1');
 });
-
 // --- RESTRICCIÓN: SOLO ADMINISTRADORES ---
 $routes->group('Administrador', ['filter' => 'auth'], static function ($routes) {
     $routes->get('/', 'Usuario::home');
@@ -89,11 +86,11 @@ $routes->post('perfil/subirFoto', 'Perfil::subirFoto');
 $routes->post('perfil/editar', 'Perfil::editar', ['filter' => 'auth']);
 
 // Ruta de pagos (SDK de Mercado Pago)
-$routes->group('Donaciones', ['filter' => 'auth'], static function ($routes) {
- $routes->post('iniciar/(:num)', 'Donaciones::iniciar/$1'); // crea el pedido y la preferencia
- $routes->get('exito', 'Donaciones::exito'); // vuelve de Mercado Pago
- $routes->get('fallo', 'Donaciones::fallo');
- $routes->get('pendiente', 'Donaciones::pendiente');
+$routes->group('pagos', ['filter' => 'auth'], static function ($routes) {
+ $routes->post('iniciar/(:num)', 'DonacionesPagos::iniciar/$1'); // crea el pedido y la preferencia
+ $routes->get('exito', 'DonacionesPagos::exito'); // vuelve de Mercado Pago
+ $routes->get('fallo', 'DonacionesPagos::fallo');
+ $routes->get('pendiente', 'DonacionesPagos::pendiente');
 });
-$routes->post('Donaciones/webhook', 'Donaciones::webhook');
+$routes->post('pagos/webhook', 'DonacionesPagos::webhook');
 

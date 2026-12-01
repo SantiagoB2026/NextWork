@@ -21,7 +21,6 @@ class Auth extends BaseController
                 'nombre'             => 'required|max_length[50]',
                 'apellido'           => 'required|max_length[50]',
                 'contraseña'         => 'required',
-                'tipo'               => 'required|in_list[usuario, admin]',
                 'correo_electronico' => 'required|valid_email|is_unique[Usuario.correo_electronico]',
                 'fecha_nacimiento'   => 'required|valid_date' 
     ];
@@ -40,7 +39,7 @@ class Auth extends BaseController
             'correo_electronico' => $this->request->getPost('correo_electronico'),
             'fecha_nacimiento'   => $this->request->getPost('fecha_nacimiento'),
             'contraseña'         => password_hash($this->request->getPost('contraseña'), PASSWORD_DEFAULT),
-            'tipo' => $this->request->getPost('tipo')
+            'tipo' => 'usuario'
         ]);
 
         if (!$resultado) {
