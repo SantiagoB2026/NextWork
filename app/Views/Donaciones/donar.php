@@ -18,7 +18,8 @@ $falta      = max(0, round((float) $proyecto['dinero_conseguir'] - (float) $proy
     <div class="np-panel">
         <?= view('Proyectos/_barra', ['proy' => $proyecto]) ?>
 
-        <form action="<?= site_url('inversionista/proyectos/' . $idProyecto . '/donar') ?>" method="POST" class="np-form">
+       <form action="<?= site_url('pagos/iniciar/' . $idProyecto) ?>" method="POST" class="np-form">
+
             <?= csrf_field() ?>
 
             <label for="monto" class="np-form__label">¿Cuánto quieres aportar? ($)</label>

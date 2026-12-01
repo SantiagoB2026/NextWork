@@ -84,6 +84,15 @@ $routes->group('Administrador', ['filter' => 'auth'], static function ($routes) 
     $routes->post('etiquetas/guardar', 'EtiquetasController::guardar');
     $routes->post('etiquetas/eliminar/(:num)', 'EtiquetasController::eliminar/$1');
 });
+
 $routes->post('perfil/subirFoto', 'Perfil::subirFoto');
 $routes->post('perfil/editar', 'Perfil::editar', ['filter' => 'auth']);
 
+// Ruta de pagos (SDK de Mercado Pago)
+$routes->group('Donaciones', ['filter' => 'auth'], static function ($routes) {
+ $routes->post('iniciar/(:num)', 'Donaciones::iniciar/$1'); // crea el pedido y la preferencia
+ $routes->get('exito', 'Donaciones::exito'); // vuelve de Mercado Pago
+ $routes->get('fallo', 'Donaciones::fallo');
+ $routes->get('pendiente', 'Donaciones::pendiente');
+});
+$routes->post('Donaciones/webhook', 'Donaciones::webhook');
