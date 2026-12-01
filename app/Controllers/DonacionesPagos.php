@@ -113,7 +113,7 @@ class DonacionesPagos extends BaseController
         }
 
         $donacion = $this->sincronizarPago($paymentId);
-        if ($donacion === null || $donacion['id'] != session('id')) {
+        if ($donacion === null || $donacion['id_usuario'] != session('id_usuario')) {
             return redirect()->to('/panel')->with('error', 'No encontramos esa donación.');
         }
 
