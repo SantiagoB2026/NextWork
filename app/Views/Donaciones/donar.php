@@ -38,7 +38,7 @@ $falta      = max(0, round((float) $proyecto['dinero_conseguir'] - (float) $proy
                    placeholder="Otro monto" value="<?= esc(old('monto')) ?>">
 
             <button type="submit" class="np-btn np-btn--verde np-btn--block">Confirmar donación</button>
-            <p class="np-nota">Al confirmar, tu aporte se suma de inmediato a la barra de progreso del proyecto.</p>
+            <p class="np-nota">Al confirmar, serás redirigido a Mercado Pago para completar tu aporte de forma segura.</p>
         </form>
     </div>
 </main>

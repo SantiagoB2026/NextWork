@@ -30,7 +30,7 @@
     <div id="formProyecto" style="display: <?= ! empty($abrirFormulario) ? 'block' : 'none' ?>; background-color: #ffffff; border: 1px solid #e0e0e0; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-top: 20px; animation: fadeIn 0.3s ease;">
         <h3 style="margin-top: 0; margin-bottom: 20px; color: #444; border-bottom: 1px solid #eee; padding-bottom: 10px;">Nuevo Proyecto</h3>
         
-        <form action="<?= base_url('desarrollador/proyectos/guardar') ?>" method="POST" enctype="multipart/form-data">
+        <form action="<?= base_url('usuario/proyectos/guardar') ?>" method="POST" enctype="multipart/form-data">
             <?= csrf_field() ?>
 
             <div style="margin-bottom: 18px;">

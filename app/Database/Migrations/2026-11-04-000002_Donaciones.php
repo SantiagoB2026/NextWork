@@ -17,6 +17,7 @@ class Donaciones extends Migration
             'estado' => ['type' => 'VARCHAR', 'constraint' => 30, 'default' => 'creado'],
             'preference_id' => ['type' => 'VARCHAR', 'constraint' => 100, 'null' => true],
             'created_at'  => ['type' => 'DATETIME', 'null' => true],
+            'updated_at' => ['type' => 'DATETIME', 'null' => true],
         ]);
         $this->forge->addKey('id_donacion', true);
         $this->forge->addKey('id_proyecto');
