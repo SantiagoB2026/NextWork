@@ -116,7 +116,15 @@ class DonacionesPagos extends BaseController
             return redirect()->to('/usuario/donaciones')->with('error', 'No encontramos esa donación.');
         }
 
-        return view('Donaciones/resultado', ['donacion' => $donacion]);
+        return view('Donaciones/resultados', ['donacion' => $donacion]);
+    }
+
+    // true si la app corre en la compu (localhost / 127.0.0.1)
+    private function esLocal(): bool
+    {
+        $host = parse_url(site_url(), PHP_URL_HOST);
+
+        return in_array($host, ['localhost', '127.0.0.1', '::1'], true);
     }
 
     // Consulta el estado real del pago en Mercado Pago y actualiza la BD

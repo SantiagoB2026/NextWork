@@ -15,7 +15,7 @@ class DonacionModel extends Model
     protected $createdField     = 'created_at';
     protected $updatedField     = 'updated_at';
 
-    protected $allowedFields    = ['id_proyecto', 'id_usuario', 'monto', 'estado' ,'preference_id'];
+    protected $allowedFields    = ['id_proyecto', 'id_usuario', 'monto', 'estado', 'preference_id', 'payment_id'];
 
     /** Últimos aportes de un proyecto, con el alias de quien donó */
     public function recientesDeProyecto(int $idProyecto, int $limite = 10): array
