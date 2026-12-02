@@ -226,6 +226,54 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
             Escribir al creador
         </a>
     <?php endif; ?>
+
+    <div id="denuncias" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #e5e7eb;">
+        <?php if (! empty($yaDenuncio)): ?>
+            <p class="np-nota" style="margin: 0; color: #b91c1c;">Ya enviaste una denuncia sobre este proyecto.</p>
+        <?php else: ?>
+            <button type="button" id="btnAbrirDenuncia" class="np-btn np-btn--borde np-btn--block"
+                    style="color: #b91c1c; border-color: #fca5a5;">
+                Denunciar proyecto
+            </button>
+            <form id="formDenuncia" action="<?= site_url('proyecto/' . $idProyecto . '/denunciar') ?>" method="POST"
+                  style="display: none; margin-top: 10px;">
+                <?= csrf_field() ?>
+                <label for="denuncia-motivo" class="np-form__label" style="font-size: 13px;">Motivo de la denuncia</label>
+                <select id="denuncia-motivo" name="motivo" class="np-form__input" required style="margin-bottom: 8px;">
+                    <option value="">Selecciona un motivo…</option>
+                    <?php foreach ($motivosDenuncia ?? [] as $motivo): ?>
+                        <option value="<?= esc($motivo) ?>"<?= old('motivo') === $motivo ? ' selected' : '' ?>><?= esc($motivo) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <textarea name="descripcion" class="np-form__input" maxlength="500" rows="3"
+                          placeholder="Describe brevemente el problema (opcional)" style="margin-bottom: 8px;"><?= esc(old('descripcion')) ?></textarea>
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" class="np-btn" style="flex: 1; background-color: #dc3545; color: #fff; border: none;">
+                        Enviar denuncia
+                    </button>
+                    <button type="button" id="btnCancelarDenuncia" class="np-btn np-btn--borde">Cancelar</button>
+                </div>
+            </form>
+            <script>
+                (function () {
+                    var btnAbrir = document.getElementById('btnAbrirDenuncia');
+                    var btnCancelar = document.getElementById('btnCancelarDenuncia');
+                    var form = document.getElementById('formDenuncia');
+                    if (!btnAbrir || !form) return;
+                    btnAbrir.addEventListener('click', function () {
+                        form.style.display = 'block';
+                        btnAbrir.style.display = 'none';
+                    });
+                    if (btnCancelar) {
+                        btnCancelar.addEventListener('click', function () {
+                            form.style.display = 'none';
+                            btnAbrir.style.display = 'block';
+                        });
+                    }
+                })();
+            </script>
+        <?php endif; ?>
+    </div>
 <?php elseif ($tipo === null): ?>
     <a class="np-btn np-btn--verde np-btn--block" href="<?= site_url('login') ?>">Inicia sesión para donar</a>
 <?php else: ?>
@@ -305,4 +353,4 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
     </section>
 </main>
 
-<?= view('templates/footer') ?>z
+<?= view('templates/footer') ?>

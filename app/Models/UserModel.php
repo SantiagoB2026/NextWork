@@ -9,7 +9,7 @@ class UserModel extends Model {
     protected $returnType    = 'array';
     
     // Agregada 'foto_perfil' a los campos permitidos
-    protected $allowedFields = ['alias', 'nombre', 'apellido', 'contraseña', 'tipo', 'correo_electronico', 'fecha_nacimiento', 'foto_perfil'];
+    protected $allowedFields = ['alias', 'nombre', 'apellido', 'contraseña', 'tipo', 'correo_electronico', 'fecha_nacimiento', 'foto_perfil' , 'banner' , 'descripcion'];
     
     protected $validationMessages = [
         'alias' => [

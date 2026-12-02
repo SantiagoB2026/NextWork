@@ -67,8 +67,10 @@ class ProyectoModel extends Model
     /** Proyectos destacados: los que más dinero llevan recaudado (si hay empate, los más nuevos) */
     public function destacados(int $limite = 6): array
     {
+        $estados = implode("', '", DonacionModel::ESTADOS_ACREDITADOS);
+
         return $this->select('Proyectos.*')
-            ->join('Donaciones d', 'd.id_proyecto = Proyectos.id_proyecto', 'left')
+            ->join('Donaciones d', "d.id_proyecto = Proyectos.id_proyecto AND d.estado IN ('{$estados}')", 'left')
             ->where('Proyectos.financiado_at IS NULL', null, false)
             ->groupBy('Proyectos.id_proyecto')
             ->orderBy('COALESCE(SUM(d.monto), 0)', 'DESC', false)
@@ -165,6 +167,7 @@ class ProyectoModel extends Model
             $filas = $this->db->table('Donaciones')
                 ->select('id_proyecto, SUM(monto) AS recaudado, COUNT(*) AS total_donaciones, COUNT(DISTINCT id_usuario) AS donantes')
                 ->whereIn('id_proyecto', $ids)
+                ->whereIn('estado', DonacionModel::ESTADOS_ACREDITADOS)
                 ->groupBy('id_proyecto')
                 ->get()
                 ->getResultArray();
@@ -194,5 +197,37 @@ class ProyectoModel extends Model
         unset($proyecto);
 
         return $proyectos;
+    }
+
+    /** Marca financiado_at si la suma de donaciones acreditadas alcanzó la meta */
+    public function marcarSiAlcanzoMeta(int $idProyecto): bool
+    {
+        $proyecto = $this->find($idProyecto);
+        if ($proyecto === null || ! empty($proyecto['financiado_at'])) {
+            return false;
+        }
+
+        $recaudado = (new DonacionModel())->totalDeProyecto($idProyecto);
+        $meta      = (float) $proyecto['dinero_conseguir'];
+
+        if ($meta > 0 && $recaudado >= $meta) {
+            return (bool) $this->update($idProyecto, ['financiado_at' => date('Y-m-d H:i:s')]);
+        }
+
+        return false;
+    }
+
+    /** Elimina las imágenes físicas del proyecto y luego su registro en BD */
+    public function eliminarConImagenes(int $idProyecto): bool
+    {
+        $imagenes = (new ImagenModel())->deProyecto($idProyecto);
+        foreach ($imagenes as $img) {
+            $rutaArchivo = FCPATH . 'uploads/proyectos/' . $img['archivo'];
+            if (! empty($img['archivo']) && is_file($rutaArchivo)) {
+                @unlink($rutaArchivo);
+            }
+        }
+
+        return (bool) $this->delete($idProyecto);
     }
 }

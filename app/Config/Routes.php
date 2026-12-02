@@ -26,6 +26,7 @@ $routes->get('recursos-de-marca', 'Paginas::marca');
 $routes->get('proyecto/(:num)', 'ProyectosController::ver/$1');
 $routes->post('proyecto/(:num)/comentar', 'ComentariosController::guardar/$1', ['filter' => 'auth']);
 $routes->post('proyecto/(:num)/calificar', 'CalificacionesController::guardar/$1', ['filter' => 'auth']);
+$routes->post('proyecto/(:num)/denunciar', 'DenunciasController::denunciar/$1', ['filter' => 'auth']);
 
 // --- MENSAJES: chat 1 a 1 entre desarrolladores, y entre desarrolladores e inversionistas ---
 $routes->get('mensajes', 'ChatController::index', ['filter' => 'auth']);
@@ -80,6 +81,10 @@ $routes->group('Administrador', ['filter' => 'auth'], static function ($routes) 
     $routes->get('etiquetas', 'EtiquetasController::admin');
     $routes->post('etiquetas/guardar', 'EtiquetasController::guardar');
     $routes->post('etiquetas/eliminar/(:num)', 'EtiquetasController::eliminar/$1');
+
+    // Gestión de denuncias sobre proyectos
+    $routes->get('denuncias', 'DenunciasController::admin');
+    $routes->post('denuncias/eliminar/(:num)', 'DenunciasController::eliminarProyecto/$1');
 });
 
 $routes->post('perfil/subirFoto', 'Perfil::subirFoto');
@@ -91,6 +96,7 @@ $routes->group('pagos', ['filter' => 'auth'], static function ($routes) {
  $routes->get('exito', 'DonacionesPagos::exito'); // vuelve de Mercado Pago
  $routes->get('fallo', 'DonacionesPagos::fallo');
  $routes->get('pendiente', 'DonacionesPagos::pendiente');
+ $routes->get('estado/(:num)', 'DonacionesPagos::estado/$1'); // consulta AJAX al estado del pago en MP
 });
 $routes->post('pagos/webhook', 'DonacionesPagos::webhook');
 

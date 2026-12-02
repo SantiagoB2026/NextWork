@@ -50,6 +50,12 @@
                 Mis proyectos<?php if ($invPendientes > 0): ?> <span class="np-badge"><?= $invPendientes ?></span><?php endif; ?>
             </a>
             <a href="<?= site_url('usuario/donaciones') ?>" class="btn btn-login">Mis inversiones</a>
+        <?php else: ?>
+            <?php $denunciasListas = (new \App\Models\DenunciaModel())->contarProyectosListosParaEliminar(); ?>
+            <a href="<?= site_url('Administrador/denuncias') ?>" class="btn btn-login">
+                Denuncias<?php if ($denunciasListas > 0): ?> <span class="np-badge"><?= $denunciasListas ?></span><?php endif; ?>
+            </a>
+            <a href="<?= site_url('Administrador/etiquetas') ?>" class="btn btn-login">Etiquetas</a>
         <?php endif; ?>
         <a href="<?= site_url('logout') ?>" class="btn btn-cerrar">Cerrar Sesión</a>
     <?php else: ?>

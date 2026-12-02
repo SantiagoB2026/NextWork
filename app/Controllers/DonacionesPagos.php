@@ -26,14 +26,21 @@ class DonacionesPagos extends BaseController
     // POST /pagos/iniciar/{id_proyecto}
     public function iniciar(int $idProyecto)
     {
+        helper('proyectos');
+
         $proyecto = $this->proyectos->find($idProyecto);
         if ($proyecto === null) {
             throw PageNotFoundException::forPageNotFound();
         }
 
-        $monto = (float) $this->request->getPost('monto');
+        if (! empty($proyecto['financiado_at'])) {
+            return redirect()->to('proyecto/' . $idProyecto)
+                ->with('error', 'Este proyecto ya alcanzó su meta y no recibe más donaciones.');
+        }
+
+        $monto = round((float) $this->request->getPost('monto'), 2);
         if ($monto <= 0) {
-            return redirect()->back()->with('error', 'Ingresá un monto válido mayor a 0.');
+            return redirect()->back()->withInput()->with('error', 'Ingresá un monto válido mayor a 0.');
         }
 
         $idUsuario = (int) session()->get('id');
@@ -41,7 +48,20 @@ class DonacionesPagos extends BaseController
             return redirect()->back()->with('error', 'No podés donar a tu propio proyecto.');
         }
 
-        // 1. Guardamos la donación como 'pendiente' antes de ir a Mercado Pago
+        $proyectoConProgreso = $this->proyectos->conProgreso([$proyecto])[0];
+        $falta               = round((float) $proyectoConProgreso['dinero_conseguir'] - (float) $proyectoConProgreso['recaudado'], 2);
+
+        if ($falta <= 0) {
+            return redirect()->to('proyecto/' . $idProyecto)
+                ->with('error', 'Este proyecto ya alcanzó su meta y no recibe más donaciones.');
+        }
+
+        if ($monto > $falta) {
+            return redirect()->back()->withInput()
+                ->with('error', 'Solo faltan ' . dinero($falta) . ' para llegar a la meta.');
+        }
+
+        // 1. Guardamos la donación como 'pendiente' antes de ir a Mercado Pago (no suma a la barra todavía)
         $idDonacion = $this->donaciones->insert([
             'id_proyecto' => $proyecto['id_proyecto'],
             'id_usuario'  => $idUsuario,
@@ -67,7 +87,7 @@ class DonacionesPagos extends BaseController
         ];
 
         // Solo activamos auto_return y notification_url si NO estamos en localhost puro
-        if (strpos(site_url(), 'localhost') === false && strpos(site_url(), '127.0.0.1') === false) {
+        if (! $this->esLocal()) {
             $datosPreferencia['auto_return']      = 'approved';
             $datosPreferencia['notification_url'] = site_url('pagos/webhook');
         }
@@ -80,7 +100,7 @@ class DonacionesPagos extends BaseController
             return redirect()->back()->with('error', 'No se pudo iniciar el pago. Probá de nuevo.');
         }
 
-       // 3. Guardamos el preference_id y redirigimos al Checkout Pro
+        // 3. Guardamos el preference_id y redirigimos al Checkout Pro
         $this->donaciones->update($idDonacion, [
             'preference_id' => $preferencia->id,
         ]);
@@ -104,19 +124,80 @@ class DonacionesPagos extends BaseController
         return $this->volver();
     }
 
+    // GET /pagos/estado/{id_donacion} : usado por JavaScript para verificar vía SDK si el pago fue completado y autorizado
+    public function estado(int $idDonacion)
+    {
+        helper('proyectos');
+
+        $donacion = $this->donaciones->find($idDonacion);
+        if ($donacion === null || (int) $donacion['id_usuario'] !== (int) session()->get('id')) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => 'Donación no encontrada.']);
+        }
+
+        $paymentId = $this->request->getGet('payment_id') ?: ($donacion['payment_id'] ?? null);
+
+        // Si tenemos payment_id y el pago aún no terminó en estado definitivo, consultamos al SDK de Mercado Pago
+        if ($paymentId && ! in_array($donacion['estado'], array_merge(DonacionModel::ESTADOS_MP_AUTORIZADOS, ['rejected', 'cancelled']), true)) {
+            $actualizada = $this->sincronizarPago((string) $paymentId);
+            if ($actualizada !== null) {
+                $donacion = $actualizada;
+            }
+        }
+
+        $proyecto = $this->proyectos->find((int) $donacion['id_proyecto']);
+        if ($proyecto === null) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => 'Proyecto no encontrado.']);
+        }
+
+        $proyecto   = $this->proyectos->conProgreso([$proyecto])[0];
+        $autorizado = in_array($donacion['estado'], DonacionModel::ESTADOS_MP_AUTORIZADOS, true);
+
+        return $this->response->setJSON([
+            'id_donacion' => (int) $donacion['id_donacion'],
+            'estado'      => $donacion['estado'],
+            'autorizado'  => $autorizado,
+            'recaudado'   => (float) $proyecto['recaudado'],
+            'meta'        => (float) $proyecto['dinero_conseguir'],
+            'porcentaje'  => (float) $proyecto['porcentaje'],
+            'ancho'       => ancho_barra($proyecto['porcentaje']),
+            'financiado'  => ! empty($proyecto['financiado_at']),
+        ]);
+    }
+
     private function volver()
     {
-        $paymentId = $this->request->getGet('payment_id');
+        $paymentId = $this->request->getGet('payment_id') ?: $this->request->getGet('collection_id');
         if (! $paymentId || $paymentId === 'null') {
             return redirect()->to('/usuario/donaciones')->with('error', 'El pago no se completó o fue cancelado.');
         }
 
-        $donacion = $this->sincronizarPago($paymentId);
+        $donacion = $this->sincronizarPago((string) $paymentId);
         if ($donacion === null || (int) $donacion['id_usuario'] !== (int) session()->get('id')) {
             return redirect()->to('/usuario/donaciones')->with('error', 'No encontramos esa donación.');
         }
 
-        return view('Donaciones/resultados', ['donacion' => $donacion]);
+        $proyecto = $this->proyectos->find((int) $donacion['id_proyecto']);
+        if ($proyecto === null) {
+            return redirect()->to('/usuario/donaciones')->with('error', 'No encontramos el proyecto asociado.');
+        }
+
+        $proyecto          = $this->proyectos->conProgreso([$proyecto])[0];
+        $pagoAutorizado    = in_array($donacion['estado'], DonacionModel::ESTADOS_MP_AUTORIZADOS, true);
+        $recaudadoActual   = (float) $proyecto['recaudado'];
+        $recaudadoAnterior = $pagoAutorizado
+            ? max(0.0, round($recaudadoActual - (float) $donacion['monto'], 2))
+            : $recaudadoActual;
+        $meta              = (float) $proyecto['dinero_conseguir'];
+        $porcentajeAnterior = $meta > 0 ? round($recaudadoAnterior / $meta * 100, 1) : 0.0;
+
+        return view('Donaciones/resultados', [
+            'donacion'           => $donacion,
+            'proyecto'           => $proyecto,
+            'paymentId'          => (string) $paymentId,
+            'pagoAutorizado'     => $pagoAutorizado,
+            'recaudadoAnterior'  => $recaudadoAnterior,
+            'porcentajeAnterior' => $porcentajeAnterior,
+        ]);
     }
 
     // true si la app corre en la compu (localhost / 127.0.0.1)
@@ -127,7 +208,7 @@ class DonacionesPagos extends BaseController
         return in_array($host, ['localhost', '127.0.0.1', '::1'], true);
     }
 
-    // Consulta el estado real del pago en Mercado Pago y actualiza la BD
+    // Consulta el estado real del pago en Mercado Pago mediante la SDK y actualiza la BD
     private function sincronizarPago(string $paymentId): ?array
     {
         try {
@@ -142,10 +223,28 @@ class DonacionesPagos extends BaseController
             return null;
         }
 
-        // Actualizamos el estado con lo que responde Mercado Pago ('approved', 'pending', 'rejected')
+        $idProyecto = (int) $donacion['id_proyecto'];
+        $estado     = (string) $pago->status;
+
+        $db = \Config\Database::connect();
+        $db->transBegin();
+        $db->query(
+            'SELECT id_proyecto FROM ' . $db->prefixTable('Proyectos') . ' WHERE id_proyecto = ? FOR UPDATE',
+            [$idProyecto]
+        );
+
+        // Guardamos el estado real ('approved', 'authorized', 'pending', 'rejected', etc.) y el payment_id
         $this->donaciones->update($donacion['id_donacion'], [
-            'estado' => $pago->status,
+            'estado'     => $estado,
+            'payment_id' => (string) $paymentId,
         ]);
+
+        // Solo cuando el pago se completa y se autoriza actualizamos el estado de financiación del proyecto
+        if (in_array($estado, DonacionModel::ESTADOS_MP_AUTORIZADOS, true)) {
+            $this->proyectos->marcarSiAlcanzoMeta($idProyecto);
+        }
+
+        $db->transCommit();
 
         return $this->donaciones->find($donacion['id_donacion']);
     }
@@ -153,8 +252,13 @@ class DonacionesPagos extends BaseController
     // POST /pagos/webhook
     public function webhook()
     {
-        $tipo   = $this->request->getGet('type');
-        $dataId = $this->request->getGet('data_id');
+        $json   = $this->request->getJSON(true);
+        $tipo   = $this->request->getGet('type') ?? ($json['type'] ?? null);
+        $dataId = $this->request->getGet('data_id')
+            ?? $this->request->getGet('data.id')
+            ?? ($json['data']['id'] ?? null);
+
+        $dataId = $dataId !== null ? (string) $dataId : null;
 
         if (! $this->firmaValida($dataId)) {
             return $this->response->setStatusCode(401);

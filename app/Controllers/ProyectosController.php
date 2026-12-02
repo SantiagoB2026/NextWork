@@ -7,6 +7,7 @@ use App\Libraries\ImagenesProyecto;
 use App\Models\CalificacionModel;
 use App\Models\ColaboradorModel;
 use App\Models\ComentarioModel;
+use App\Models\DenunciaModel;
 use App\Models\DonacionModel;
 use App\Models\EtiquetaModel;
 use App\Models\ImagenModel;
@@ -158,9 +159,11 @@ class ProyectosController extends BaseController
             'invitados'      => $acceso['esDueno'] ? $colaboradores->invitadosPendientes($id) : [],
             'imagenes'       => (new ImagenModel())->deProyecto($id),
             'comentarios'    => (new ComentarioModel())->deProyecto($id),
-            'miCalificacion' => $acceso['tipo'] === 'inversionista' ? (new CalificacionModel())->de($id, $acceso['yo']) : 0,
-            'miAporte'       => $acceso['tipo'] === 'inversionista' ? $donaciones->totalDeUsuarioEnProyecto($acceso['yo'], $id) : 0,
-            'recientes'      => $acceso['esEquipo'] ? $donaciones->recientesDeProyecto($id, 10) : [],
+            'miCalificacion'  => $acceso['tipo'] === 'inversionista' ? (new CalificacionModel())->de($id, $acceso['yo']) : 0,
+            'miAporte'        => $acceso['tipo'] === 'inversionista' ? $donaciones->totalDeUsuarioEnProyecto($acceso['yo'], $id) : 0,
+            'recientes'       => $acceso['esEquipo'] ? $donaciones->recientesDeProyecto($id, 10) : [],
+            'yaDenuncio'      => ($acceso['yo'] > 0 && $acceso['tipo'] !== 'admin') ? (new DenunciaModel())->yaDenuncio($id, $acceso['yo']) : false,
+            'motivosDenuncia' => DenunciaModel::MOTIVOS,
         ]);
     }
 
@@ -180,17 +183,8 @@ class ProyectosController extends BaseController
             return redirect()->to('proyecto/' . $id)->with('error', 'Solo el titular puede eliminar este proyecto.');
         }
 
-        // 1. Borramos los archivos físicos de las imágenes del proyecto
-        $imagenes = (new ImagenModel())->deProyecto($id);
-        foreach ($imagenes as $img) {
-            $rutaArchivo = FCPATH . 'uploads/proyectos/' . $img['archivo'];
-            if (! empty($img['archivo']) && is_file($rutaArchivo)) {
-                @unlink($rutaArchivo);
-            }
-        }
-
-        // 2. Eliminamos el proyecto de la base de datos
-        if (! $model->delete($id)) {
+        // Eliminamos las imágenes físicas y el proyecto de la base de datos
+        if (! $model->eliminarConImagenes($id)) {
             return redirect()->to('proyecto/' . $id)->with('error', 'No se pudo eliminar el proyecto.');
         }
 

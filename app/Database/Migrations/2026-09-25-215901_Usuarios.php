@@ -4,7 +4,7 @@ namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
 
-class Usuarios extends Migration
+class usuarios extends Migration
 {
     public function up()
     {
@@ -18,6 +18,8 @@ class Usuarios extends Migration
             'fecha_nacimiento'   => ['type' => 'DATE', 'null' => false],
             'tipo'               => ['type' => 'VARCHAR', 'constraint' => 15, 'null' => false],
             'foto_perfil'        => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true], // <-- COLUMNA AGREGADA
+            'banner'             => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+            'descripcion'        => ['type' => 'VARCHAR', 'constraint' => 500, 'null' => true],
             'created_at'         => ['type' => 'DATETIME', 'null' => true],
             'updated_at'         => ['type' => 'DATETIME', 'null' => true],
         ]);
