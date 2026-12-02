@@ -57,23 +57,32 @@ class DonacionesPagos extends BaseController
         ]);
 
         // 2. Armamos la preferencia: qué se cobra y a dónde vuelve el usuario
+        $datos = [
+            'items' => [[
+                'id'          => (string) $proyecto['id_proyecto'],
+                'title'       => 'Donación a: ' . $proyecto['titulo'],
+                'quantity'    => 1,
+                'unit_price'  => $monto,
+                'currency_id' => 'ARS',
+            ]],
+            'external_reference' => (string) $idDonacion,
+            'back_urls' => [
+                'success' => site_url('pagos/exito'),
+                'failure' => site_url('pagos/fallo'),
+                'pending' => site_url('pagos/pendiente'),
+            ],
+        ];
+
+        // Mercado Pago rechaza auto_return y notification_url si apuntan a localhost.
+        // En local el usuario vuelve con el botón "Volver al sitio"; con una URL pública
+        // (servidor real o ngrok) vuelve solo y además recibimos el webhook.
+        if (! $this->esLocal()) {
+            $datos['auto_return']      = 'approved';
+            $datos['notification_url'] = site_url('pagos/webhook');
+        }
+
         try {
-            $preferencia = (new PreferenceClient())->create([
-                'items' => [[
-                    'id'          => (string) $proyecto['id_proyecto'],
-                    'title'       => 'Donación a: ' . $proyecto['titulo'],
-                    'quantity'    => 1,
-                    'unit_price'  => $monto,
-                    'currency_id' => 'ARS',
-                ]],
-                'external_reference' => (string) $idDonacion,
-                'back_urls' => [
-                    'success' => site_url('pagos/exito'),
-                    'failure' => site_url('pagos/fallo'),
-                    'pending' => site_url('pagos/pendiente'),
-                ],
-                'auto_return' => 'approved',
-            ]);
+            $preferencia = (new PreferenceClient())->create($datos);
         } catch (MPApiException $e) {
             log_message('error', 'MP: ' . json_encode($e->getApiResponse()->getContent()));
             // Si no se pudo crear la preferencia, borramos el registro o marcamos error
@@ -118,7 +127,15 @@ class DonacionesPagos extends BaseController
             return redirect()->to('usuario/donaciones')->with('error', 'No encontramos esa donación.');
         }
 
-        return view('Donaciones/resultado', ['donacion' => $donacion]);
+        return view('Donaciones/resultados', ['donacion' => $donacion]);
+    }
+
+    // true si la app corre en la compu (localhost / 127.0.0.1)
+    private function esLocal(): bool
+    {
+        $host = parse_url(site_url(), PHP_URL_HOST);
+
+        return in_array($host, ['localhost', '127.0.0.1', '::1'], true);
     }
 
     // Pregunta a Mercado Pago cómo está el pago y actualiza la donación
@@ -136,21 +153,18 @@ class DonacionesPagos extends BaseController
             return null;
         }
 
-        // IMPORTANTE: Tu DonacionModel actual solo tiene ['id_proyecto', 'id_usuario', 'monto', 'preference_id'].
-        // Si creás las columnas 'estado' y 'payment_id' en la migración y las agregás a $allowedFields, descomentalo:
-        /*
+        // Guardamos cómo quedó el pago (payment_id lo agrega la migración 2026-12-01-000007_DonacionesPago)
         $this->donaciones->update($donacion['id_donacion'], [
             'estado'     => $pago->status, // approved, pending, rejected...
             'payment_id' => (string) $pago->id,
         ]);
-        */
 
         // Opcional: si el pago fue aprobado, acá podrías verificar si el proyecto alcanzó su meta
         // para actualizar 'financiado_at' en ProyectoModel.
 
         return $this->donaciones->find($donacion['id_donacion']);
     }
-        // POST /Donaciones/webhook (lo llama Mercado Pago)
+    // POST /pagos/webhook (lo llama Mercado Pago)
     public function webhook()
     {
         $tipo   = $this->request->getGet('type');
