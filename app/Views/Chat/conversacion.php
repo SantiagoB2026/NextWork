@@ -5,12 +5,15 @@
     <a class="np-volver" href="<?= site_url('mensajes') ?>">&larr; Mis mensajes</a>
 
 
-    <div class="np-chat">
+<div class="np-chat">
         <div class="np-chat__cab">
             <span class="np-avatar"><?= esc(mb_strtoupper(mb_substr($otro['alias'], 0, 1))) ?></span>
             <strong>@<?= esc($otro['alias']) ?></strong>
-            <span class="np-insignia np-insignia--chico"><?= esc(ucfirst($otro['tipo'])) ?></span>
+            <?php if ($otro['tipo'] === 'admin'): ?>
+                <span class="np-insignia np-insignia--chico">Admin</span>
+            <?php endif; ?>
         </div>
+
 
 
         <div class="np-chat__mensajes" id="chat-mensajes" aria-live="polite">

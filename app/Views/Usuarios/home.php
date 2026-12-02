@@ -14,7 +14,7 @@
             <?php elseif (session()->get('tipo') === 'desarrollador'): ?>
                 <h1 class="badge-title">Desarrollador</h1>
             <?php elseif (session()->get('tipo') === 'admin'): ?>
-                <h1 class="badge-title">Administrador</h1>
+                <h1 class="badge-title">admin</h1>
             <?php endif; ?>
         </div>
         <?php endif; ?>
@@ -42,16 +42,14 @@
     
     <!-- Contenido frontal fijo (Textos y Botón) -->
     <div class="slide-content-overlay">
-      <div>
-        <img src="<?= base_url('assets/img/Logo_Nextwork_Blanco.png') ?>" alt="Nextwork">
-      </div>
 
       <h2 class="main-title-text">
         Es hora de crear tu 
         <span>proyecto soñado</span>
       </h2>
-
-      <button class="cta-btn-css">Botón</button>
+       <a href="<?= site_url('usuario/proyectos') ?>">
+      <button class="cta-btn-css">Crear</button>
+            </a>
     </div>
   </div>
 

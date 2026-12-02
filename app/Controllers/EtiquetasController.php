@@ -41,7 +41,7 @@ class EtiquetasController extends BaseController
         ]);
     }
 
-    // ---------- ADMINISTRADOR (rutas bajo /Administrador, protegidas por AuthFilter) ----------
+    // ---------- admin (rutas bajo /admin, protegidas por AuthFilter) ----------
 
     public function admin()
     {
@@ -69,7 +69,7 @@ class EtiquetasController extends BaseController
             return redirect()->back()->withInput()->with('error', implode(' ', $model->errors()));
         }
 
-        return redirect()->to('Administrador/etiquetas')->with('exito', 'Etiqueta creada.');
+        return redirect()->to('admin/etiquetas')->with('exito', 'Etiqueta creada.');
     }
 
     public function eliminar(int $id)
@@ -83,6 +83,6 @@ class EtiquetasController extends BaseController
         // La tabla pivote tiene ON DELETE CASCADE: solo se quita la etiqueta de los proyectos
         $model->delete($id);
 
-        return redirect()->to('Administrador/etiquetas')->with('exito', 'Etiqueta eliminada.');
+        return redirect()->to('admin/etiquetas')->with('exito', 'Etiqueta eliminada.');
     }
 }

@@ -25,7 +25,7 @@ class MensajeModel extends Model
      */
     public static function puedenChatear(?string $tipoA, ?string $tipoB): bool
     {
-        $validos = ['desarrollador', 'inversionista'];
+        $validos = ['usuario', 'admin'];
 
         if (! in_array($tipoA, $validos, true) || ! in_array($tipoB, $validos, true)) {
             return false;

@@ -32,7 +32,7 @@ class AccesoProyecto
             'esEquipo'      => $esEquipo,
             'esDonante'     => $esDonante,
             'financiado'    => $financiado,
-            // Si llegó a la meta, solo lo ven su equipo, quienes donaron y el administrador
+            // Si llegó a la meta, solo lo ven su equipo, quienes donaron y el admin
             'puedeVer'      => ! $financiado || $esEquipo || $esDonante || $tipo === 'admin',
         ];
     }

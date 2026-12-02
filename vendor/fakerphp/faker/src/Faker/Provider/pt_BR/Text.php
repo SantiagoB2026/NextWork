@@ -1000,7 +1000,7 @@ fossem gente.
 
 XVI
 
-O administrador interino.
+O admin interino.
 
 Padua era empregado em repartição dependente do ministerio da guerra.
 Não ganhava muito, mas a mulher gastava pouco, e a vida era barata.
@@ -1019,9 +1019,9 @@ D. Fortunata pediu auxilio. Nem foi só nessa occasião que minha mãe
 lhes valeu; um dia chegou a salvar a vida ao Padua. Escutai; a anecdota
 é curta.
 
-O administrador da repartição em que Padua trabalhava teve de ir ao
+O admin da repartição em que Padua trabalhava teve de ir ao
 Norte, em commissão. Padua, ou por ordem regulamentar, ou por especial
-designação, ficou substituindo o administrador com os respectivos
+designação, ficou substituindo o admin com os respectivos
 honorarios. Esta mudança de fortuna trouxe-lhe certa vertigem: era
 antes dos dez contos. Não se contentou de reformar a roupa e a copa,
 atirou-se ás despezas superfluas, deu joias á mulher, nos dias de
@@ -1077,7 +1077,7 @@ nem o vexame da perda, mas até com desvanecimento e orgulho. A
 administração ficou sendo a hegyra, donde elle contava para deante e
 para traz.
 
---No tempo em que eu era administrador...
+--No tempo em que eu era admin...
 
 Ou então:
 
@@ -1927,7 +1927,7 @@ qualquer pessoa servia. Foi elle mesmo que me contou e explicou isto,
 cheio de uma gloria pia e risonha. Assim fica entendido o alvoroço
 com que entrára na egreja; era a segunda vez do pallio, tanto que
 cuidou logo de ir pedil-o. E nada! E tornava á tocha commum, outra
-vez a interinidade interrompida; o administrador regressava ao antigo
+vez a interinidade interrompida; o admin regressava ao antigo
 cargo... Quiz ceder-lhe a vara; o aggregado tolheu-me esse acto de
 generosidade, e pediu ao sacristão que nos puzesse, a elle e a mim, com
 as duas varas da frente, rompendo a marcha do pallio.

@@ -16,7 +16,7 @@
         </div>
     <?php endif; ?>
 
-    <form action="<?= site_url('Administrador/etiquetas/guardar') ?>" method="POST" style="display: flex; gap: 10px; margin-bottom: 30px;">
+    <form action="<?= site_url('admin/etiquetas/guardar') ?>" method="POST" style="display: flex; gap: 10px; margin-bottom: 30px;">
         <?= csrf_field() ?>
         <input type="text" name="nombre" maxlength="30" required placeholder="Nombre de la nueva etiqueta"
                value="<?= esc(old('nombre')) ?>"
@@ -42,7 +42,7 @@
                     <td style="padding: 10px; color: #888;">/etiqueta/<?= esc($et['slug']) ?></td>
                     <td style="padding: 10px;"><?= (int) $et['total_proyectos'] ?></td>
                     <td style="padding: 10px; text-align: right;">
-                        <form action="<?= site_url('Administrador/etiquetas/eliminar/' . (int) $et['id_etiqueta']) ?>" method="POST"
+                        <form action="<?= site_url('admin/etiquetas/eliminar/' . (int) $et['id_etiqueta']) ?>" method="POST"
                               onsubmit="return confirm('¿Eliminar la etiqueta «<?= esc($et['nombre'], 'js') ?>»? Se quitará de todos los proyectos.');">
                             <?= csrf_field() ?>
                             <button type="submit" style="background: none; border: none; color: #dc3545; cursor: pointer;">Eliminar</button>

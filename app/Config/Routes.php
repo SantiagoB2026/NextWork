@@ -68,16 +68,16 @@ $routes->group('usuario', ['filter' => 'auth'], function($routes) {
     $routes->get('proyectos/(:num)/donar', 'DonacionesController::formulario/$1');
     $routes->post('proyectos/(:num)/donar', 'DonacionesController::guardar/$1');
 });
-// --- RESTRICCIÓN: SOLO ADMINISTRADORES ---
-$routes->group('Administrador', ['filter' => 'auth'], static function ($routes) {
+// --- RESTRICCIÓN: SOLO adminES ---
+$routes->group('admin', ['filter' => 'auth'], static function ($routes) {
     $routes->get('/', 'Usuario::home');
     $routes->get('nuevo', 'Usuarios::nuevo');
     $routes->post('guardar', 'Usuarios::guardar');
-    $routes->get('editar/(:num)', 'Administrador::editar/$1');
-    $routes->post('actualizar/(:num)', 'Administrador::actualizar/$1');
-    $routes->post('eliminar/(:num)', 'Administrador::eliminar/$1');
+    $routes->get('editar/(:num)', 'admin::editar/$1');
+    $routes->post('actualizar/(:num)', 'admin::actualizar/$1');
+    $routes->post('eliminar/(:num)', 'admin::eliminar/$1');
 
-    // Gestión de etiquetas (AuthFilter exige tipo 'admin' bajo /Administrador)
+    // Gestión de etiquetas (AuthFilter exige tipo 'admin' bajo /admin)
     $routes->get('etiquetas', 'EtiquetasController::admin');
     $routes->post('etiquetas/guardar', 'EtiquetasController::guardar');
     $routes->post('etiquetas/eliminar/(:num)', 'EtiquetasController::eliminar/$1');

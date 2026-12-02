@@ -277,7 +277,7 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
 <?php elseif ($tipo === null): ?>
     <a class="np-btn np-btn--verde np-btn--block" href="<?= site_url('login') ?>">Inicia sesión para donar</a>
 <?php else: ?>
-    <p class="np-nota">Los administradores no pueden donar a los proyectos.</p>
+    <p class="np-nota">Los admines no pueden donar a los proyectos.</p>
 <?php endif; ?>
 </aside>
 </div>

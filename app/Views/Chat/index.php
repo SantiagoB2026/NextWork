@@ -19,8 +19,11 @@
                         <span class="np-conv__info">
                             <span class="np-conv__nombre">
                                 @<?= esc($c['alias']) ?>
-                                <small class="np-conv__rol"><?= esc(ucfirst($c['tipo'])) ?></small>
+                                <?php if ($c['tipo'] === 'admin'): ?>
+                                    <small class="np-conv__rol">Admin</small>
+                                <?php endif; ?>
                             </span>
+
                             <span class="np-conv__texto">
                                 <?= ((int) $c['ultimo_emisor'] !== (int) session()->get('id')) ? '' : 'Tú: ' ?><?= esc(mb_strimwidth($c['ultimo_texto'], 0, 60, '…')) ?>
                             </span>

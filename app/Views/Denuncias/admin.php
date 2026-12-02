@@ -8,7 +8,7 @@
                 Los proyectos que alcancen <strong><?= (int) $minDenuncias ?> o más denuncias</strong> habilitan la opción de eliminación definitiva.
             </p>
         </div>
-        <a href="<?= site_url('Administrador/etiquetas') ?>" class="np-btn np-btn--borde" style="text-decoration: none;">
+        <a href="<?= site_url('admin/etiquetas') ?>" class="np-btn np-btn--borde" style="text-decoration: none;">
             Administrar etiquetas
         </a>
     </div>
@@ -65,7 +65,7 @@
                             </a>
 
                             <?php if ($puedeEliminar): ?>
-                                <form action="<?= site_url('Administrador/denuncias/eliminar/' . $idProyecto) ?>" method="POST"
+                                <form action="<?= site_url('admin/denuncias/eliminar/' . $idProyecto) ?>" method="POST"
                                       onsubmit="return confirm('¿Eliminar definitivamente el proyecto «<?= esc($proy['titulo'], 'js') ?>» por acumular <?= $totalDenuncias ?> denuncias? Esta acción no se puede deshacer.');"
                                       style="margin: 0;">
                                     <?= csrf_field() ?>

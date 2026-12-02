@@ -15,8 +15,8 @@ class AuthFilter implements FilterInterface
         }
 
         // 2. CORREGIDO: Usamos el método getUri() para obtener los segmentos de forma pública
-        if ($request->getUri()->getSegment(1) === 'Administrador' && session()->get('tipo') !== 'admin') {
-            return redirect()->to('/')->with('error', 'No tienes acceso como administrador.');
+        if ($request->getUri()->getSegment(1) === 'admin' && session()->get('tipo') !== 'admin') {
+            return redirect()->to('/')->with('error', 'No tienes acceso como admin.');
         }
     }
 

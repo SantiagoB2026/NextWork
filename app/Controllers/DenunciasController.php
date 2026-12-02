@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Libraries\AccesoProyecto;
 use App\Models\DenunciaModel;
+use App\Models\MensajeModel;
 use App\Models\ProyectoModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -60,14 +61,14 @@ class DenunciasController extends BaseController
             return $volver->withInput()->with('error', 'No se pudo registrar la denuncia. Intentá de nuevo.');
         }
 
-        return $volver->with('exito', 'Tu denuncia fue registrada. Un administrador revisará el proyecto.');
+        return $volver->with('exito', 'Tu denuncia fue registrada. Un admin revisará el proyecto.');
     }
 
-    /** GET Administrador/denuncias : vista propia del administrador para revisar y eliminar proyectos denunciados */
+    /** GET admin/denuncias : vista propia del admin para revisar y eliminar proyectos denunciados */
     public function admin()
     {
         if (session()->get('tipo') !== 'admin') {
-            return redirect()->to('/')->with('error', 'No tienes acceso como administrador.');
+            return redirect()->to('/')->with('error', 'No tienes acceso como admin.');
         }
 
         return view('Denuncias/admin', [
@@ -76,11 +77,11 @@ class DenunciasController extends BaseController
         ]);
     }
 
-    /** POST Administrador/denuncias/eliminar/{id} : elimina el proyecto solo si alcanzó 10 o más denuncias */
+    /** POST admin/denuncias/eliminar/{id} : elimina el proyecto solo si alcanzó el mínimo de denuncias */
     public function eliminarProyecto(int $idProyecto)
     {
         if (session()->get('tipo') !== 'admin') {
-            return redirect()->to('/')->with('error', 'No tienes acceso como administrador.');
+            return redirect()->to('/')->with('error', 'No tienes acceso como admin.');
         }
 
         $proyectoModel = new ProyectoModel();
@@ -94,16 +95,28 @@ class DenunciasController extends BaseController
         $minimo         = DenunciaModel::MIN_DENUNCIAS_ELIMINAR;
 
         if ($totalDenuncias < $minimo) {
-            return redirect()->to('Administrador/denuncias')
+            return redirect()->to('admin/denuncias')
                 ->with('error', "El proyecto «{$proyecto['titulo']}» tiene {$totalDenuncias} denuncia(s). Solo se puede eliminar al llegar a {$minimo} denuncias.");
         }
 
+        $idCreador      = (int) ($proyecto['autor'] ?? 0);
+        $tituloProyecto = $proyecto['titulo'] ?? '';
+        $idAdmin        = (int) session()->get('id');
+
         if (! $proyectoModel->eliminarConImagenes($idProyecto)) {
-            return redirect()->to('Administrador/denuncias')
+            return redirect()->to('admin/denuncias')
                 ->with('error', 'No se pudo eliminar el proyecto. Intentá de nuevo.');
         }
 
-        return redirect()->to('Administrador/denuncias')
-            ->with('exito', "El proyecto «{$proyecto['titulo']}» fue eliminado por alcanzar {$totalDenuncias} denuncias.");
+        if ($idCreador > 0 && $idCreador !== $idAdmin) {
+            (new MensajeModel())->insert([
+                'id_emisor'   => $idAdmin,
+                'id_receptor' => $idCreador,
+                'texto'       => "Tu proyecto «{$tituloProyecto}» ha sido eliminado por un administrador al alcanzar {$totalDenuncias} denuncias.",
+            ]);
+        }
+
+        return redirect()->to('admin/denuncias')
+            ->with('exito', "El proyecto «{$tituloProyecto}» fue eliminado por alcanzar {$totalDenuncias} denuncias.");
     }
 }
