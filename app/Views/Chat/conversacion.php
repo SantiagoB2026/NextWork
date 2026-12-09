@@ -7,7 +7,15 @@
 
 <div class="np-chat">
         <div class="np-chat__cab">
-            <span class="np-avatar"><?= esc(mb_strtoupper(mb_substr($otro['alias'], 0, 1))) ?></span>
+            <?php $tieneFoto = !empty($otro['foto_perfil']) && is_file(FCPATH . 'uploads/perfiles/' . $otro['foto_perfil']); ?>
+<?php if ($tieneFoto): ?>
+    <span class="np-avatar" style="overflow: hidden; padding: 0;">
+        <img src="<?= base_url('uploads/perfiles/' . $otro['foto_perfil']) ?>" alt="<?= esc($otro['alias']) ?>" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </span>
+<?php else: ?>
+    <span class="np-avatar"><?= esc(mb_strtoupper(mb_substr($otro['alias'], 0, 1))) ?></span>
+<?php endif; ?>
+
             <strong>@<?= esc($otro['alias']) ?></strong>
             <?php if ($otro['tipo'] === 'admin'): ?>
                 <span class="np-insignia np-insignia--chico">Admin</span>

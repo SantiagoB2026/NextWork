@@ -112,7 +112,7 @@ class DenunciasController extends BaseController
             (new MensajeModel())->insert([
                 'id_emisor'   => $idAdmin,
                 'id_receptor' => $idCreador,
-                'texto'       => "Tu proyecto «{$tituloProyecto}» ha sido eliminado por un administrador al alcanzar {$totalDenuncias} denuncias.",
+                'texto'       => "Tu proyecto «{$tituloProyecto}» ha sido eliminado por infligir las normas de la comunidad ({$totalDenuncias} denuncias)",
             ]);
         }
 

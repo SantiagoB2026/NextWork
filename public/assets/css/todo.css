@@ -79,7 +79,10 @@ form.search-container {
     background-color: #00b464;
     border: none !important;
     width: 45px;
+    min-width: 45px; /* Evita que se ensanche */
     height: 100%;
+    padding: 0;      /* Evita que herede rellenos de otros CSS */
+    flex-shrink: 0;  /* Evita que flexbox lo aplaste o estire */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -92,10 +95,16 @@ form.search-container {
 }
 
 .search-button::before {
-    content: url(../img/No\ \(6\).png);
-    color: #ffffff;
-    font-size: 13px;
+    content: "";
+    display: block;
+    width: 18px;     /* Tamaño exacto del ícono */
+    height: 18px;
+    background-image: url("../img/No (6).png"); /* Con comillas funcionan los espacios y paréntesis */
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
 }
+
 
 /* Grupo de Botones de Sesión / Autenticación */
 .button-group {

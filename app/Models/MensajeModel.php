@@ -71,13 +71,13 @@ class MensajeModel extends Model
             ->countAllResults();
     }
 
-    /** Bandeja: una fila por persona con quien hablo, con el último mensaje y los no leídos */
+       /** Bandeja: una fila por persona con quien hablo, con el último mensaje y los no leídos */
     public function conversacionesDe(int $yo): array
     {
         $mensajes = $this->db->prefixTable('Mensajes');
         $usuarios = $this->db->prefixTable('Usuario');
 
-        $sql = "SELECT u.id_usuario, u.alias, u.tipo,
+        $sql = "SELECT u.id_usuario, u.alias, u.tipo, u.foto_perfil,
                        m.texto AS ultimo_texto, m.created_at AS ultima_fecha, m.id_emisor AS ultimo_emisor,
                        (SELECT COUNT(*) FROM {$mensajes} x
                          WHERE x.id_emisor = u.id_usuario AND x.id_receptor = ? AND x.leido_at IS NULL) AS no_leidos

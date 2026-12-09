@@ -59,7 +59,14 @@
                         <li class="project-item">
                             <h4 class="project-title"><a href="<?= site_url('proyecto/' . (int) $proy['id_proyecto']) ?>" style="color: inherit; text-decoration: none;"><?= esc($proy['titulo'] ?? 'Sin título') ?></a></h4>
                             <p class="project-desc"><?= nl2br(esc($proy['descripcion'] ?? 'Sin descripción')) ?></p>
-                            <span class="project-tag">#<?= esc($proy['etiqueta'] ?? 'Ninguna') ?></span>
+                        <?php if (!empty($proy['etiquetas'])): ?>
+                            <?php foreach ($proy['etiquetas'] as $et): ?>
+                            <span class="project-tag">#<?= esc($et['nombre']) ?></span>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <span class="project-tag">#Ninguna</span>
+                        <?php endif; ?>
+
                         </li>
                     <?php endforeach; ?>
                 </ul>

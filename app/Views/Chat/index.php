@@ -15,7 +15,15 @@
             <?php foreach ($conversaciones as $c): ?>
                 <li>
                     <a class="np-conv__item" href="<?= site_url('mensajes/' . (int) $c['id_usuario']) ?>">
+                        <?php $tieneFoto = !empty($c['foto_perfil']) && is_file(FCPATH . 'uploads/perfiles/' . $c['foto_perfil']); ?>
+    <?php if ($tieneFoto): ?>
+                        <span class="np-avatar" style="overflow: hidden; padding: 0;">
+        <img src="<?= base_url('uploads/perfiles/' . $c['foto_perfil']) ?>" alt="<?= esc($c['alias']) ?>" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                        </span>
+            <?php else: ?>
                         <span class="np-avatar"><?= esc(mb_strtoupper(mb_substr($c['alias'], 0, 1))) ?></span>
+            <?php endif; ?>
+
                         <span class="np-conv__info">
                             <span class="np-conv__nombre">
                                 @<?= esc($c['alias']) ?>
