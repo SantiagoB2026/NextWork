@@ -100,11 +100,11 @@
                         <a href="<?= site_url('proyecto/' . (int) $inv['id_proyecto']) ?>">«<?= esc($inv['titulo']) ?>»</a>
                     </span>
                     <div class="np-invitacion__acciones">
-                        <form action="<?= site_url('desarrollador/invitaciones/' . (int) $inv['id_proyecto'] . '/aceptar') ?>" method="POST">
+                        <form action="<?= site_url('usuario/invitaciones/' . (int) $inv['id_proyecto'] . '/aceptar') ?>" method="POST">
                             <?= csrf_field() ?>
                             <button type="submit" class="np-btn np-btn--verde">Aceptar</button>
                         </form>
-                        <form action="<?= site_url('desarrollador/invitaciones/' . (int) $inv['id_proyecto'] . '/rechazar') ?>" method="POST">
+                        <form action="<?= site_url('usuario/invitaciones/' . (int) $inv['id_proyecto'] . '/rechazar') ?>" method="POST">
                             <?= csrf_field() ?>
                             <button type="submit" class="np-btn np-btn--gris">Rechazar</button>
                         </form>

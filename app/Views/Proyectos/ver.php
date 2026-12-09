@@ -5,10 +5,9 @@ helper('proyectos');
 $idProyecto    = (int) $proyecto['id_proyecto'];
 $falta         = max(0, (float) $proyecto['dinero_conseguir'] - (float) $proyecto['recaudado']);
 $idCreador     = (int) ($proyecto['id_usuario'] ?? 0);
-// Todo el equipo son desarrolladores: pueden escribirles inversionistas y otros desarrolladores
 $esUsuario     = $yo > 0 && $tipo !== 'admin';
 $puedeEscribir = $esUsuario;
-$puedeComentar = $esUsuario;
+$puedeComentar = $esEquipo || ($esUsuario && (float) ($miAporte ?? 0) > 0);
 $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
 ?>
 
@@ -108,14 +107,102 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
             </ul>
 
 
-            <?php if ($esDueno): ?>
-                <form action="<?= site_url('usuario/proyectos/' . $idProyecto . '/invitar') ?>" method="POST" class="np-invitar">
-                <?= csrf_field() ?>
-                <input type="text" name="alias" class="np-form__input" maxlength="30" required
-           placeholder="Alias del usuario a invitar">
+                        <?php if ($esDueno): ?>
+                <div class="np-invitar-wrap" style="position: relative; max-width: 460px;">
+                    <form action="<?= site_url('usuario/proyectos/' . $idProyecto . '/invitar') ?>" method="POST" class="np-invitar" autocomplete="off">
+                        <?= csrf_field() ?>
+                        <input type="text" id="input-invitar-alias" name="alias" class="np-form__input" maxlength="30" required
+                               placeholder="Buscar usuario por alias o nombre…">
+                        <button type="submit" class="np-btn np-btn--verde">Invitar al equipo</button>
+                    </form>
 
-                    <button type="submit" class="np-btn np-btn--verde">Invitar al equipo</button>
-                </form>
+                    <div id="popup-usuarios-invitar"
+                         style="display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 50; margin-top: 4px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); overflow: hidden;">
+                    </div>
+                </div>
+
+                <script>
+                    (function () {
+                        var input = document.getElementById('input-invitar-alias');
+                        var popup = document.getElementById('popup-usuarios-invitar');
+                        if (!input || !popup) return;
+
+                        var timer = null;
+                        var formInvitar = input.closest('form');
+                        var urlBuscar = formInvitar.action.replace(/\/invitar\/?$/, '/buscar-usuarios');
+
+                        function ocultarPopup() {
+                            popup.style.display = 'none';
+                            popup.innerHTML = '';
+                        }
+
+                        function escaparHtml(texto) {
+                            var div = document.createElement('div');
+                            div.textContent = texto || '';
+                            return div.innerHTML;
+                        }
+
+                        input.addEventListener('input', function () {
+                            clearTimeout(timer);
+                            var q = this.value.trim().replace(/^@+/, '');
+
+                            if (q.length < 1) {
+                                ocultarPopup();
+                                return;
+                            }
+
+                            timer = setTimeout(function () {
+                                fetch(urlBuscar + '?q=' + encodeURIComponent(q), {
+                                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                                })
+                                .then(function (r) { return r.json(); })
+                                .then(function (usuarios) {
+                                    if (!Array.isArray(usuarios) || usuarios.length === 0) {
+                                        popup.innerHTML = '<div style="padding: 10px 14px; font-size: 13px; color: #6b7280;">No se encontraron usuarios disponibles.</div>';
+                                        popup.style.display = 'block';
+                                        return;
+                                    }
+
+                                    popup.innerHTML = usuarios.map(function (u) {
+                                        var inicial = escaparHtml((u.alias || '?').charAt(0).toUpperCase());
+                                        var avatar = u.foto
+                                            ? '<span class="np-avatar" style="width: 32px; height: 32px; font-size: 13px; background-size: cover; background-position: center; background-image: url(\'' + escaparHtml(u.foto) + '\'); color: transparent;">' + inicial + '</span>'
+                                            : '<span class="np-avatar" style="width: 32px; height: 32px; font-size: 13px;">' + inicial + '</span>';
+
+                                        return '<button type="button" data-alias="' + escaparHtml(u.alias) + '" ' +
+                                            'style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border: none; border-bottom: 1px solid #f3f4f6; background: #fff; text-align: left; cursor: pointer;">' +
+                                            avatar +
+                                            '<div style="line-height: 1.25;">' +
+                                                '<strong style="display: block; font-size: 14px; color: #111827;">@' + escaparHtml(u.alias) + '</strong>' +
+                                                (u.nombre ? '<small style="color: #6b7280; font-size: 12px;">' + escaparHtml(u.nombre) + '</small>' : '') +
+                                            '</div>' +
+                                        '</button>';
+                                    }).join('');
+
+                                    popup.style.display = 'block';
+
+                                    popup.querySelectorAll('button[data-alias]').forEach(function (btn) {
+                                        btn.addEventListener('mouseenter', function () { this.style.background = '#f9fafb'; });
+                                        btn.addEventListener('mouseleave', function () { this.style.background = '#fff'; });
+                                        btn.addEventListener('click', function () {
+                                            input.value = this.getAttribute('data-alias');
+                                            ocultarPopup();
+                                            input.focus();
+                                        });
+                                    });
+                                })
+                                .catch(ocultarPopup);
+                            }, 220);
+                        });
+
+                        document.addEventListener('click', function (e) {
+                            if (!popup.contains(e.target) && e.target !== input) {
+                                ocultarPopup();
+                            }
+                        });
+                    })();
+                </script>
+
                 <?php if (! empty($invitados)): ?>
                     <p class="np-nota">
                         Invitaciones pendientes:
@@ -125,6 +212,7 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
                     </p>
                 <?php endif; ?>
             <?php endif; ?>
+
 
             <!-- Administrar imágenes (solo el equipo) -->
             <?php if ($esEquipo): ?>
@@ -174,30 +262,6 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
                     <?php endif; ?>
                 </li>
             </ul>
-
-            <!-- Calificación -->
-            <div id="calificacion" class="np-rating">
-                <?= view('Proyectos/_estrellas', ['proy' => $proyecto]) ?>
-
-                <?php if ($esUsuario && ! $esEquipo): ?>
-                    <?php if ($miAporte > 0): ?>
-                    <form action="<?= site_url('proyecto/' . $idProyecto . '/calificar') ?>" method="POST" class="np-rating-form">
-
-                        <?= csrf_field() ?>
-
-                        <p class="np-nota" style="margin: 8px 0 4px;"><?= $miCalificacion > 0 ? 'Tu calificación (puedes cambiarla):' : 'Califica este proyecto:' ?></p>
-                        <div class="np-rating-input">
-                            <?php for ($i = 5; $i >= 1; $i--): ?>
-                                <input type="radio" id="estrella<?= $i ?>" name="puntaje" value="<?= $i ?>"<?= $miCalificacion === $i ? ' checked' : '' ?> required>
-                                <label for="estrella<?= $i ?>" title="<?= $i ?> <?= $i === 1 ? 'estrella' : 'estrellas' ?>">★</label>
-                            <?php endfor; ?>
-                        </div>
-                        <button type="submit" class="np-btn np-btn--borde">Guardar calificación</button>
-                    </form>
-                    <?php endif; ?>
-                <?php endif; ?>
-            </div>
-
                         <?php if ($esEquipo): ?>
     <p class="np-nota">Así ven los usuarios este proyecto. La barra se llena con cada donación.</p>
     <?php if ($esDueno): ?>
@@ -312,13 +376,28 @@ $maxImagenes   = \App\Libraries\ImagenesProyecto::MAX_POR_PROYECTO;
     <section id="comentarios" class="np-panel np-panel--ancho">
         <h2 class="np-subtitulo">Comentarios (<?= count($comentarios) ?>)</h2>
 
-        <?php if ($puedeComentar): ?>
+                <?php if ($puedeComentar): ?>
             <form action="<?= site_url('proyecto/' . $idProyecto . '/comentar') ?>" method="POST" class="np-comentar">
                 <?= csrf_field() ?>
-                <textarea name="texto" class="np-form__input" maxlength="500" rows="3" required
-                          placeholder="Escribe un comentario sobre este proyecto…"></textarea>
-                <button type="submit" class="np-btn np-btn--verde">Comentar</button>
+                <textarea id="texto-comentario" name="texto" class="np-form__input" maxlength="250" rows="3" required
+                          placeholder="Escribe un comentario sobre este proyecto (máx. 250 caracteres)…"></textarea>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                    <small id="contador-caracteres" class="np-nota" style="margin: 0;">0 / 250 caracteres</small>
+                    <button type="submit" class="np-btn np-btn--verde">Comentar</button>
+                </div>
             </form>
+            <script>
+                (function () {
+                    var textarea = document.getElementById('texto-comentario');
+                    var contador = document.getElementById('contador-caracteres');
+                    if (!textarea || !contador) return;
+                    textarea.addEventListener('input', function () {
+                        contador.textContent = this.value.length + ' / 250 caracteres';
+                    });
+                })();
+            </script>
+        <?php elseif ($esUsuario && ! $esEquipo): ?>
+            <p class="np-nota">Debes donar a este proyecto para poder comentar.</p>
         <?php elseif ($tipo === null): ?>
             <p class="np-nota"><a href="<?= site_url('login') ?>">Inicia sesión</a> para comentar.</p>
         <?php endif; ?>

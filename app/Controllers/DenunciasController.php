@@ -99,7 +99,7 @@ class DenunciasController extends BaseController
                 ->with('error', "El proyecto «{$proyecto['titulo']}» tiene {$totalDenuncias} denuncia(s). Solo se puede eliminar al llegar a {$minimo} denuncias.");
         }
 
-        $idCreador      = (int) ($proyecto['autor'] ?? 0);
+        $idCreador      = (int) ($proyecto['id_usuario'] ?? 0);
         $tituloProyecto = $proyecto['titulo'] ?? '';
         $idAdmin        = (int) session()->get('id');
 

@@ -25,7 +25,6 @@ $routes->get('recursos-de-marca', 'Paginas::marca');
 // --- PÁGINA DE UN PROYECTO (pública: cada rol ve su versión) ---
 $routes->get('proyecto/(:num)', 'ProyectosController::ver/$1');
 $routes->post('proyecto/(:num)/comentar', 'ComentariosController::guardar/$1', ['filter' => 'auth']);
-$routes->post('proyecto/(:num)/calificar', 'CalificacionesController::guardar/$1', ['filter' => 'auth']);
 $routes->post('proyecto/(:num)/denunciar', 'DenunciasController::denunciar/$1', ['filter' => 'auth']);
 
 // --- MENSAJES: chat 1 a 1 entre desarrolladores, y entre desarrolladores e inversionistas ---
@@ -54,6 +53,7 @@ $routes->group('usuario', ['filter' => 'auth'], function($routes) {
     $routes->post('proyectos/(:num)/eliminar', 'ProyectosController::eliminar/$1');
 
     // Colaboradores e invitaciones
+    $routes->get('proyectos/(:num)/buscar-usuarios', 'ColaboradoresController::buscarUsuarios/$1');
     $routes->post('proyectos/(:num)/invitar', 'ColaboradoresController::invitar/$1');
     $routes->post('invitaciones/(:num)/aceptar', 'ColaboradoresController::aceptar/$1');
     $routes->post('invitaciones/(:num)/rechazar', 'ColaboradoresController::rechazar/$1');
